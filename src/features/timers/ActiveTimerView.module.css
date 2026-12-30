@@ -1,0 +1,183 @@
+.expanded {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 58px 16px 112px;
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.expanded::-webkit-scrollbar {
+  display: none;
+}
+
+.expandedHeader {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.expandedLabel {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--label-primary);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ringWrap {
+  margin: 8px 0 34px;
+}
+
+.expandedControls {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+}
+
+.circleBtn {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.btnCancel {
+  background: rgba(44, 44, 48, 0.72);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--label-primary);
+}
+
+.btnPause {
+  background: rgba(74, 48, 12, 0.76);
+  border-color: rgba(255, 159, 10, 0.34);
+  color: var(--accent-orange);
+}
+
+.btnResume {
+  background: rgba(18, 62, 29, 0.76);
+  border-color: rgba(48, 209, 88, 0.32);
+  color: var(--accent-green);
+}
+
+/* Compact multi-timer row */
+.compactRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--separator);
+}
+
+.compactMain {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.compactTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.compactCountdown {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 200;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  color: var(--label-primary);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "calt" 1, "case" 1;
+}
+
+.compactCountdownPaused {
+  color: var(--label-secondary);
+}
+
+.compactLabel {
+  font-size: 14px;
+  color: var(--label-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent-orange);
+  transition: width 120ms linear;
+}
+
+.progressFillPaused {
+  opacity: 0.5;
+}
+
+.compactToggle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.togglePause {
+  background: rgba(74, 48, 12, 0.78);
+  border: 1px solid rgba(255, 159, 10, 0.34);
+  color: var(--accent-orange);
+}
+
+.toggleResume {
+  background: rgba(18, 62, 29, 0.78);
+  border: 1px solid rgba(48, 209, 88, 0.32);
+  color: var(--accent-green);
+}
+
+.deleteBtn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-red);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 519px) {
+  .expanded {
+    padding-top: max(16px, env(safe-area-inset-top, 16px));
+    padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+  }
+}

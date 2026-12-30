@@ -1,0 +1,42 @@
+:root {
+  --bg-canvas: #000000;
+  --bg-ambient: #0d0d0f;
+  --bg-elevated: #1c1c1e;
+  --bg-elevated-2: #2c2c2e;
+  --bg-elevated-3: #3a3a3c;
+
+  --accent-orange: #ff9f0a;
+  --accent-orange-bright: #ff9500;
+  --accent-green: #30d158;
+  --accent-red: #ff453a;
+  --accent-blue: #0a84ff;
+
+  --label-primary: #ffffff;
+  --label-secondary: rgba(235, 235, 245, 0.6);
+  --label-tertiary: rgba(235, 235, 245, 0.3);
+  --separator: rgba(84, 84, 88, 0.48);
+
+  --glass-opacity: 0.42;
+  --glass-bg: rgba(38, 38, 42, var(--glass-opacity, 0.42));
+  --glass-bg-strong: rgba(28, 28, 30, calc(var(--glass-opacity, 0.42) + 0.16));
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-specular: rgba(255, 255, 255, 0.28);
+  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
+
+  --font-display:
+    "SF Pro Display", "SF Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-text:
+    "SF Pro Text", "SF Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: var(--font-text);
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --z-content: 1;
+  --z-header: 20;
+  --z-tabbar: 30;
+  --z-sheet-backdrop: 50;
+  --z-sheet: 60;
+  --z-ringing: 80;
+  --z-statusbar: 90;
+}

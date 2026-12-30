@@ -1,0 +1,161 @@
+.backPill {
+  min-width: 78px;
+  padding: 0 12px 0 9px;
+  gap: 3px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.section {
+  margin-bottom: 20px;
+}
+
+.sectionLabel {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--label-secondary);
+  margin: 0 0 8px 14px;
+}
+
+.group {
+  background: rgba(34, 34, 38, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.row {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 16px;
+  color: var(--label-primary);
+  transition: background-color 140ms ease;
+}
+
+.row:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.row:active {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.row + .row,
+.rowDivider {
+  border-top: 1px solid var(--separator);
+}
+
+.rowSelected {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.subRow {
+  padding-left: 34px;
+}
+
+.checkSlot {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-orange);
+}
+
+.rowLabel {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowMeta {
+  font-size: 14px;
+  color: var(--label-secondary);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.badgeNew {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 159, 10, 0.18);
+  color: var(--accent-orange);
+  border: 1px solid rgba(255, 159, 10, 0.3);
+  flex-shrink: 0;
+}
+
+.chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--label-tertiary);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  flex-shrink: 0;
+}
+
+.chevronOpen {
+  transform: rotate(90deg);
+}
+
+.chevronDownOpen {
+  transform: rotate(180deg);
+}
+
+.importRow {
+  color: var(--accent-orange);
+  font-weight: 500;
+}
+
+.deleteBtn {
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-red);
+  background: rgba(255, 69, 58, 0.14);
+  flex-shrink: 0;
+}
+
+.deleteBtn:hover {
+  background: rgba(255, 69, 58, 0.24);
+}
+
+.errorBanner {
+  margin: 8px 4px 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #ffb4ae;
+  background: rgba(255, 69, 58, 0.16);
+  border: 1px solid rgba(255, 69, 58, 0.32);
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.customRowWrap {
+  display: flex;
+  align-items: center;
+  padding-right: 10px;
+}
+
+.customRowWrap + .customRowWrap,
+.customRowWrap + .row {
+  border-top: 1px solid var(--separator);
+}

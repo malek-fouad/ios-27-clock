@@ -1,0 +1,602 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-30T13:47:33.985Z",
+  "tones": [
+    {
+      "id": "reflection-default",
+      "name": "Reflection",
+      "group": "reflection",
+      "variantLabel": "Default",
+      "file": "/audio/reflection-default.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "reflection-buoyant",
+      "name": "Buoyant",
+      "group": "reflection",
+      "variantLabel": "Buoyant",
+      "file": "/audio/reflection-buoyant.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "reflection-dreamer",
+      "name": "Dreamer",
+      "group": "reflection",
+      "variantLabel": "Dreamer",
+      "file": "/audio/reflection-dreamer.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "reflection-pond",
+      "name": "Pond",
+      "group": "reflection",
+      "variantLabel": "Pond",
+      "file": "/audio/reflection-pond.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "reflection-pop",
+      "name": "Pop",
+      "group": "reflection",
+      "variantLabel": "Pop",
+      "file": "/audio/reflection-pop.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "reflection-reflected",
+      "name": "Reflected",
+      "group": "reflection",
+      "variantLabel": "Reflected",
+      "file": "/audio/reflection-reflected.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "reflection-surge",
+      "name": "Surge",
+      "group": "reflection",
+      "variantLabel": "Surge",
+      "file": "/audio/reflection-surge.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "little-bird",
+      "name": "Little Bird",
+      "group": "modern",
+      "featured": true,
+      "file": "/audio/little-bird.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "arpeggio",
+      "name": "Arpeggio",
+      "group": "modern",
+      "file": "/audio/arpeggio.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "breaking",
+      "name": "Breaking",
+      "group": "modern",
+      "file": "/audio/breaking.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "canopy",
+      "name": "Canopy",
+      "group": "modern",
+      "file": "/audio/canopy.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "chalet",
+      "name": "Chalet",
+      "group": "modern",
+      "file": "/audio/chalet.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "chirp",
+      "name": "Chirp",
+      "group": "modern",
+      "file": "/audio/chirp.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "daybreak",
+      "name": "Daybreak",
+      "group": "modern",
+      "file": "/audio/daybreak.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "departure",
+      "name": "Departure",
+      "group": "modern",
+      "file": "/audio/departure.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "dollop",
+      "name": "Dollop",
+      "group": "modern",
+      "file": "/audio/dollop.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "journey",
+      "name": "Journey",
+      "group": "modern",
+      "file": "/audio/journey.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "kettle",
+      "name": "Kettle",
+      "group": "modern",
+      "file": "/audio/kettle.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "mercury",
+      "name": "Mercury",
+      "group": "modern",
+      "file": "/audio/mercury.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "milky-way",
+      "name": "Milky Way",
+      "group": "modern",
+      "file": "/audio/milky-way.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "quad",
+      "name": "Quad",
+      "group": "modern",
+      "file": "/audio/quad.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "radial",
+      "name": "Radial",
+      "group": "modern",
+      "file": "/audio/radial.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "scavenger",
+      "name": "Scavenger",
+      "group": "modern",
+      "file": "/audio/scavenger.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "seedling",
+      "name": "Seedling",
+      "group": "modern",
+      "file": "/audio/seedling.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "shelter",
+      "name": "Shelter",
+      "group": "modern",
+      "file": "/audio/shelter.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "sprinkles",
+      "name": "Sprinkles",
+      "group": "modern",
+      "file": "/audio/sprinkles.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "steps",
+      "name": "Steps",
+      "group": "modern",
+      "file": "/audio/steps.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "storytime",
+      "name": "Storytime",
+      "group": "modern",
+      "file": "/audio/storytime.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "tease",
+      "name": "Tease",
+      "group": "modern",
+      "file": "/audio/tease.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "tilt",
+      "name": "Tilt",
+      "group": "modern",
+      "file": "/audio/tilt.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "unfold",
+      "name": "Unfold",
+      "group": "modern",
+      "file": "/audio/unfold.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "valley",
+      "name": "Valley",
+      "group": "modern",
+      "file": "/audio/valley.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "radar",
+      "name": "Radar",
+      "group": "classic",
+      "file": "/audio/radar.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "apex",
+      "name": "Apex",
+      "group": "classic",
+      "file": "/audio/apex.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "beacon",
+      "name": "Beacon",
+      "group": "classic",
+      "file": "/audio/beacon.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "bulletin",
+      "name": "Bulletin",
+      "group": "classic",
+      "file": "/audio/bulletin.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "chimes",
+      "name": "Chimes",
+      "group": "classic",
+      "file": "/audio/chimes.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "circuit",
+      "name": "Circuit",
+      "group": "classic",
+      "file": "/audio/circuit.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "constellation",
+      "name": "Constellation",
+      "group": "classic",
+      "file": "/audio/constellation.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "cosmic",
+      "name": "Cosmic",
+      "group": "classic",
+      "file": "/audio/cosmic.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "crystals",
+      "name": "Crystals",
+      "group": "classic",
+      "file": "/audio/crystals.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "hillside",
+      "name": "Hillside",
+      "group": "classic",
+      "file": "/audio/hillside.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "illuminate",
+      "name": "Illuminate",
+      "group": "classic",
+      "file": "/audio/illuminate.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "marimba",
+      "name": "Marimba",
+      "group": "classic",
+      "file": "/audio/marimba.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "night-owl",
+      "name": "Night Owl",
+      "group": "classic",
+      "file": "/audio/night-owl.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "opening",
+      "name": "Opening",
+      "group": "classic",
+      "file": "/audio/opening.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "playtime",
+      "name": "Playtime",
+      "group": "classic",
+      "file": "/audio/playtime.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "presto",
+      "name": "Presto",
+      "group": "classic",
+      "file": "/audio/presto.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "ripples",
+      "name": "Ripples",
+      "group": "classic",
+      "file": "/audio/ripples.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "sencha",
+      "name": "Sencha",
+      "group": "classic",
+      "file": "/audio/sencha.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "signal",
+      "name": "Signal",
+      "group": "classic",
+      "file": "/audio/signal.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "silk",
+      "name": "Silk",
+      "group": "classic",
+      "file": "/audio/silk.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "slow-rise",
+      "name": "Slow Rise",
+      "group": "classic",
+      "file": "/audio/slow-rise.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "stargaze",
+      "name": "Stargaze",
+      "group": "classic",
+      "file": "/audio/stargaze.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "summit",
+      "name": "Summit",
+      "group": "classic",
+      "file": "/audio/summit.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "twinkle",
+      "name": "Twinkle",
+      "group": "classic",
+      "file": "/audio/twinkle.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "uplift",
+      "name": "Uplift",
+      "group": "classic",
+      "file": "/audio/uplift.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "waves",
+      "name": "Waves",
+      "group": "classic",
+      "file": "/audio/waves.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "alarm",
+      "name": "Alarm",
+      "group": "classic",
+      "file": "/audio/alarm.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "ascending",
+      "name": "Ascending",
+      "group": "classic",
+      "file": "/audio/ascending.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "bark",
+      "name": "Bark",
+      "group": "classic",
+      "file": "/audio/bark.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "bell-tower",
+      "name": "Bell Tower",
+      "group": "classic",
+      "file": "/audio/bell-tower.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "blues",
+      "name": "Blues",
+      "group": "classic",
+      "file": "/audio/blues.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "boing",
+      "name": "Boing",
+      "group": "classic",
+      "file": "/audio/boing.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "by-the-seaside",
+      "name": "By The Seaside",
+      "group": "classic",
+      "file": "/audio/by-the-seaside.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "crickets",
+      "name": "Crickets",
+      "group": "classic",
+      "file": "/audio/crickets.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "digital",
+      "name": "Digital",
+      "group": "classic",
+      "file": "/audio/digital.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "doorbell",
+      "name": "Doorbell",
+      "group": "classic",
+      "file": "/audio/doorbell.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "duck",
+      "name": "Duck",
+      "group": "classic",
+      "file": "/audio/duck.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "harp",
+      "name": "Harp",
+      "group": "classic",
+      "file": "/audio/harp.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "motorcycle",
+      "name": "Motorcycle",
+      "group": "classic",
+      "file": "/audio/motorcycle.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "old-car-horn",
+      "name": "Old Car Horn",
+      "group": "classic",
+      "file": "/audio/old-car-horn.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "old-phone",
+      "name": "Old Phone",
+      "group": "classic",
+      "file": "/audio/old-phone.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "piano-riff",
+      "name": "Piano Riff",
+      "group": "classic",
+      "file": "/audio/piano-riff.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "pinball",
+      "name": "Pinball",
+      "group": "classic",
+      "file": "/audio/pinball.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "radiate",
+      "name": "Radiate",
+      "group": "classic",
+      "file": "/audio/radiate.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "robot",
+      "name": "Robot",
+      "group": "classic",
+      "file": "/audio/robot.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "sci-fi",
+      "name": "Sci Fi",
+      "group": "classic",
+      "file": "/audio/sci-fi.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "sonar",
+      "name": "Sonar",
+      "group": "classic",
+      "file": "/audio/sonar.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "strum",
+      "name": "Strum",
+      "group": "classic",
+      "file": "/audio/strum.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "timba",
+      "name": "Timba",
+      "group": "classic",
+      "file": "/audio/timba.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "time-passing",
+      "name": "Time Passing",
+      "group": "classic",
+      "file": "/audio/time-passing.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "trill",
+      "name": "Trill",
+      "group": "classic",
+      "file": "/audio/trill.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "xylophone",
+      "name": "Xylophone",
+      "group": "classic",
+      "file": "/audio/xylophone.mp3",
+      "hasAudioFile": true
+    }
+  ]
+}

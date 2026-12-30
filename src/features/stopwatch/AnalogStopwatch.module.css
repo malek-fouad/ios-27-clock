@@ -1,0 +1,17 @@
+.dial {
+  width: 300px;
+  height: 300px;
+  max-width: calc(100vw - 48px);
+  max-height: calc(100vw - 48px);
+  display: block;
+  flex-shrink: 0;
+  font-family: var(--font-display);
+}
+
+.readout {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "calt" 1, "case" 1;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}

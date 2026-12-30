@@ -1,0 +1,217 @@
+.wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.floatingHeader {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 54px 16px 14px;
+  z-index: var(--z-header);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.88) 0%,
+    rgba(0, 0, 0, 0.56) 62%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.leftCluster,
+.rightCluster {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.rightCluster {
+  margin-left: auto;
+}
+
+@media (min-width: 520px) {
+  :global([data-bezel="true"]) .settingsGear {
+    display: none;
+  }
+}
+
+.scrollArea {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 104px 16px 112px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollArea::-webkit-scrollbar {
+  display: none;
+}
+
+.title {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--label-primary);
+}
+
+.list {
+  border-top: 1px solid var(--separator);
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 82px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--separator);
+  transition: transform 160ms ease, background-color 140ms ease;
+}
+
+.rowDragging {
+  z-index: 5;
+  background: rgba(28, 28, 32, 0.92);
+  border-radius: 14px;
+  padding-inline: 8px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+}
+
+.deleteBtn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-red);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 120ms ease;
+}
+
+.deleteBtn:active {
+  transform: scale(0.9);
+}
+
+.cityMeta {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.offset {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--label-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cityName {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--label-primary);
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.timeReadout {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "calt" 1, "case" 1;
+}
+
+.digits {
+  font-family: var(--font-display);
+  font-size: 52px;
+  font-weight: 200;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  color: var(--label-primary);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "calt" 1, "case" 1;
+}
+
+.period {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  color: var(--label-primary);
+}
+
+.dragHandle {
+  width: 34px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--label-tertiary);
+  cursor: grab;
+  touch-action: none;
+  flex-shrink: 0;
+}
+
+.dragHandle:active {
+  cursor: grabbing;
+  color: var(--label-secondary);
+}
+
+.dragHandle:focus-visible {
+  outline: 2px solid var(--accent-orange);
+  border-radius: 8px;
+}
+
+.emptyState {
+  padding: 64px 20px;
+  text-align: center;
+  color: var(--label-secondary);
+  font-size: 17px;
+}
+
+.emptyTitle {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--label-primary);
+}
+
+@media (max-width: 519px) {
+  .floatingHeader {
+    top: 0;
+    padding-top: max(14px, env(safe-area-inset-top, 14px));
+  }
+
+  .scrollArea {
+    padding-top: calc(max(14px, env(safe-area-inset-top, 14px)) + 50px);
+    padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+  }
+}

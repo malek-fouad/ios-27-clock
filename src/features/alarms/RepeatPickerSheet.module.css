@@ -1,0 +1,41 @@
+.backPill {
+  min-width: 78px;
+  padding: 0 12px 0 9px;
+  gap: 3px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.card {
+  background: rgba(34, 34, 38, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.row {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+  color: var(--label-primary);
+  text-align: left;
+  transition: background-color 140ms ease;
+}
+
+.row:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.row + .row {
+  border-top: 1px solid var(--separator);
+}
+
+.check {
+  color: var(--accent-orange);
+  display: inline-flex;
+  align-items: center;
+}

@@ -1,0 +1,6 @@
+.clock {
+  width: 58px;
+  height: 58px;
+  display: block;
+  flex-shrink: 0;
+}

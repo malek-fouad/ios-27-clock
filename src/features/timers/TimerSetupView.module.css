@@ -1,0 +1,200 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wheelWrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  padding: 0 4px;
+}
+
+.unifiedBand {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 36px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: rgba(118, 118, 128, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.circleBtn {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.btnCancel {
+  background: rgba(44, 44, 48, 0.72);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--label-primary);
+}
+
+.btnStart {
+  background: rgba(18, 62, 29, 0.76);
+  border-color: rgba(48, 209, 88, 0.3);
+  color: var(--accent-green);
+}
+
+.card {
+  background: rgba(28, 28, 32, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--separator);
+}
+
+.rowBtn {
+  width: 100%;
+  text-align: left;
+  transition: background-color 140ms ease;
+}
+
+.rowBtn:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.rowLabel {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--label-primary);
+  flex-shrink: 0;
+}
+
+.labelInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  text-align: right;
+  font-size: 16px;
+  color: var(--label-primary);
+}
+
+.labelInput::placeholder {
+  color: var(--label-tertiary);
+}
+
+.soundValue {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  color: var(--label-secondary);
+  min-width: 0;
+}
+
+.soundText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 165px;
+}
+
+.recentsSection {
+  margin-top: 8px;
+}
+
+.recentsHeading {
+  margin: 0 0 10px 2px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--label-primary);
+}
+
+.recentsList {
+  border-top: 1px solid var(--separator);
+}
+
+.recentRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--separator);
+}
+
+.recentMeta {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.recentDuration {
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 200;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--label-primary);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "calt" 1, "case" 1;
+}
+
+.recentLabel {
+  font-size: 14px;
+  color: var(--label-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recentPlayBtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(18, 62, 29, 0.78);
+  border: 1px solid rgba(48, 209, 88, 0.3);
+  color: var(--accent-green);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.deleteBtn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-red);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
