@@ -16,6 +16,7 @@ function createFakeAudioContext(initialState: AudioContextState = 'running') {
   const bufferSources: Array<{
     buffer: unknown;
     loop: boolean;
+    onended: (() => void) | null;
     connect: ReturnType<typeof vi.fn>;
     start: ReturnType<typeof vi.fn>;
     stop: ReturnType<typeof vi.fn>;
@@ -35,6 +36,7 @@ function createFakeAudioContext(initialState: AudioContextState = 'running') {
       const source = {
         buffer: null as unknown,
         loop: false,
+        onended: null as (() => void) | null,
         connect: vi.fn(),
         start: vi.fn(),
         stop: vi.fn(),
@@ -293,6 +295,152 @@ describe('ClockAudioEngine', () => {
     await engine.startRinging('radar');
     expect(engine.isAutoplayBlocked()).toBe(true);
     expect(synthStart).not.toHaveBeenCalled();
+    engine.dispose();
+  });
+
+  it('toggles preview play/stop/replay on repeated taps and switches cleanly to another tone', async () => {
+    const fake = createFakeAudioContext();
+    const stops: Array<ReturnType<typeof vi.fn>> = [];
+    const seen: Array<string | null> = [];
+    const engine = new ClockAudioEngine({
+      createAudioContext: () => fake.ctx,
+      startSynth: () => {
+        const stop = vi.fn();
+        stops.push(stop);
+        return { stop };
+      },
+    });
+    const unsub = engine.subscribeActivePreview((id) => seen.push(id));
+
+    expect(await engine.togglePreview('radial')).toBe(true);
+    expect(engine.getActivePreviewId()).toBe('radial');
+    expect(stops).toHaveLength(1);
+    expect(stops[0]).not.toHaveBeenCalled();
+
+    // Second tap stops playback while clearing activePreviewId
+    expect(await engine.togglePreview('radial')).toBe(false);
+    expect(engine.getActivePreviewId()).toBeNull();
+    expect(stops[0]).toHaveBeenCalledTimes(1);
+
+    // Third tap replays
+    expect(await engine.togglePreview('radial')).toBe(true);
+    expect(engine.getActivePreviewId()).toBe('radial');
+    expect(stops).toHaveLength(2);
+
+    // Switching to another tone stops previous and plays new
+    expect(await engine.togglePreview('little-bird')).toBe(true);
+    expect(engine.getActivePreviewId()).toBe('little-bird');
+    expect(stops[1]).toHaveBeenCalledTimes(1);
+    expect(stops[2]).not.toHaveBeenCalled();
+
+    expect(seen).toEqual([null, 'radial', null, 'radial', 'little-bird']);
+    unsub();
+    engine.dispose();
+  });
+
+  it('clears activePreviewId on natural buffer onended so the next tap plays immediately', async () => {
+    const fake = createFakeAudioContext();
+    const fetchImpl = vi.fn(
+      async () =>
+        ({
+          ok: true,
+          arrayBuffer: async () => new ArrayBuffer(8),
+        }) as Response,
+    ) as unknown as typeof fetch;
+    const catalog: RingtoneEntry[] = [
+      {
+        id: 'radial',
+        name: 'Radial',
+        group: 'modern',
+        file: '/audio/radial.mp3',
+        hasAudioFile: true,
+      },
+    ];
+    const engine = new ClockAudioEngine({
+      createAudioContext: () => fake.ctx,
+      fetchImpl,
+    });
+
+    expect(await engine.togglePreview('radial', catalog)).toBe(true);
+    expect(fake.bufferSources).toHaveLength(1);
+    expect(engine.getActivePreviewId()).toBe('radial');
+
+    // Simulate clip finishing naturally
+    fake.bufferSources[0]!.onended?.();
+    expect(engine.getActivePreviewId()).toBeNull();
+
+    // Next tap starts playback immediately (no double-tap needed)
+    expect(await engine.togglePreview('radial', catalog)).toBe(true);
+    expect(fake.bufferSources).toHaveLength(2);
+    engine.dispose();
+  });
+
+  it('aborts in-flight fetch on second tap and prevents overlap during rapid spam taps', async () => {
+    const fake = createFakeAudioContext();
+    const pending: Array<{
+      signal?: AbortSignal;
+      resolve: (r: Response) => void;
+    }> = [];
+    const fetchImpl = vi.fn(
+      (_input: RequestInfo | URL, init?: RequestInit) =>
+        new Promise<Response>((resolve) => {
+          pending.push({ signal: init?.signal ?? undefined, resolve });
+        }),
+    ) as unknown as typeof fetch;
+    const catalog: RingtoneEntry[] = [
+      {
+        id: 'radial',
+        name: 'Radial',
+        group: 'modern',
+        file: '/audio/radial.mp3',
+        hasAudioFile: true,
+      },
+      {
+        id: 'buoyant',
+        name: 'Buoyant',
+        group: 'reflection',
+        file: '/audio/buoyant.mp3',
+        hasAudioFile: true,
+      },
+    ];
+    const engine = new ClockAudioEngine({
+      createAudioContext: () => fake.ctx,
+      fetchImpl,
+    });
+
+    // First tap enters fetch; second tap cancels & aborts it while in flight
+    const p1 = engine.togglePreview('radial', catalog);
+    await Promise.resolve();
+    expect(pending).toHaveLength(1);
+    const p2 = engine.togglePreview('radial', catalog);
+    expect(engine.getActivePreviewId()).toBeNull();
+    expect(pending[0]?.signal?.aborted).toBe(true);
+
+    // Spam additional rapid taps ending on stop
+    const promises = [
+      p1,
+      p2,
+      engine.togglePreview('radial', catalog),
+      engine.togglePreview('buoyant', catalog),
+      engine.togglePreview('radial', catalog),
+      engine.togglePreview('buoyant', catalog),
+      engine.togglePreview('buoyant', catalog),
+    ];
+
+    expect(engine.getActivePreviewId()).toBeNull();
+
+    // Resolve all stale fetches out of order
+    for (let i = pending.length - 1; i >= 0; i--) {
+      pending[i]!.resolve({
+        ok: true,
+        arrayBuffer: async () => new ArrayBuffer(8),
+      } as Response);
+    }
+    await Promise.all(promises);
+
+    // Zero buffer sources created, zero lingering preview playback
+    expect(fake.bufferSources).toHaveLength(0);
+    expect(engine.getActivePreviewId()).toBeNull();
     engine.dispose();
   });
 });

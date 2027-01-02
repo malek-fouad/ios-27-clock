@@ -93,9 +93,14 @@ export function SoundPickerSheet({
     selectedSoundId.startsWith('reflection'),
   );
   const [classicPageOpen, setClassicPageOpen] = useState(false);
+  const [activePreviewId, setActivePreviewId] = useState<string | null>(() =>
+    audioEngine.getActivePreviewId(),
+  );
   const [importError, setImportError] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => audioEngine.subscribeActivePreview(setActivePreviewId), []);
 
   useEffect(() => {
     if (!open) {
@@ -139,7 +144,7 @@ export function SoundPickerSheet({
     if (soundId === SOUND_ID_NONE || soundId === SOUND_ID_STOP_PLAYING) {
       audioEngine.stopPreview();
     } else {
-      void audioEngine.previewSound(soundId, catalog);
+      void audioEngine.togglePreview(soundId, catalog);
     }
   };
 
@@ -296,6 +301,9 @@ export function SoundPickerSheet({
                   <button
                     type="button"
                     className={`${styles.row} ${selected ? styles.rowSelected : ''}`}
+                    data-preview-playing={
+                      activePreviewId === soundId ? 'true' : undefined
+                    }
                     onClick={() => handleChoose(soundId)}
                   >
                     <span className={styles.checkSlot} aria-hidden="true">
@@ -397,6 +405,9 @@ export function SoundPickerSheet({
                               key={tone.id}
                               type="button"
                               className={`${styles.row} ${styles.subRow} ${styles.rowDivider} ${selected ? styles.rowSelected : ''}`}
+                              data-preview-playing={
+                                activePreviewId === tone.id ? 'true' : undefined
+                              }
                               onClick={() => handleChoose(tone.id)}
                             >
                               <span
@@ -421,6 +432,9 @@ export function SoundPickerSheet({
                   key={tone.id}
                   type="button"
                   className={`${styles.row} ${selected ? styles.rowSelected : ''}`}
+                  data-preview-playing={
+                    activePreviewId === tone.id ? 'true' : undefined
+                  }
                   onClick={() => handleChoose(tone.id)}
                 >
                   <span className={styles.checkSlot} aria-hidden="true">
@@ -507,6 +521,9 @@ export function SoundPickerSheet({
                   key={tone.id}
                   type="button"
                   className={`${styles.row} ${selected ? styles.rowSelected : ''}`}
+                  data-preview-playing={
+                    activePreviewId === tone.id ? 'true' : undefined
+                  }
                   onClick={() => handleChoose(tone.id)}
                 >
                   <span className={styles.checkSlot} aria-hidden="true">

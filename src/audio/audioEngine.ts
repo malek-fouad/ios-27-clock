@@ -10,6 +10,7 @@ import {
 import { startSynthPattern, type SynthPlaybackHandle } from './synthFallback';
 
 export type AutoplayListener = (blocked: boolean) => void;
+export type PreviewListener = (activeSoundId: string | null) => void;
 
 export interface AudioEngineDependencies {
   createAudioContext?: () => AudioContext;
@@ -62,6 +63,9 @@ export class ClockAudioEngine {
 
   private previewToken = 0;
   private activePreview: ActivePlayback | null = null;
+  private activePreviewId: string | null = null;
+  private previewAbortController: AbortController | null = null;
+  private previewListeners = new Set<PreviewListener>();
 
   private ringToken = 0;
   private activeRinging: ActivePlayback | null = null;
@@ -130,6 +134,26 @@ export class ClockAudioEngine {
 
   isAutoplayBlocked(): boolean {
     return this.autoplayBlocked;
+  }
+
+  getActivePreviewId(): string | null {
+    return this.activePreviewId;
+  }
+
+  subscribeActivePreview(listener: PreviewListener): () => void {
+    this.previewListeners.add(listener);
+    listener(this.activePreviewId);
+    return () => {
+      this.previewListeners.delete(listener);
+    };
+  }
+
+  private setActivePreviewId(soundId: string | null): void {
+    if (this.activePreviewId === soundId) return;
+    this.activePreviewId = soundId;
+    for (const listener of this.previewListeners) {
+      listener(soundId);
+    }
   }
 
   subscribeAutoplayBlocked(listener: AutoplayListener): () => void {
@@ -203,13 +227,15 @@ export class ClockAudioEngine {
     ctx: AudioContext,
     soundId: string,
     catalog: readonly RingtoneEntry[],
+    signal?: AbortSignal,
   ): Promise<AudioBuffer | null> {
     if (soundId.startsWith(CUSTOM_SOUND_PREFIX)) {
       const customId = soundId.slice(CUSTOM_SOUND_PREFIX.length);
       try {
         const blob = await this.deps.loadCustomBlob(customId);
-        if (!blob) return null;
+        if (!blob || signal?.aborted) return null;
         const raw = await blob.arrayBuffer();
+        if (signal?.aborted) return null;
         return await ctx.decodeAudioData(raw.slice(0));
       } catch {
         return null;
@@ -222,9 +248,13 @@ export class ClockAudioEngine {
     }
 
     try {
-      const response = await this.deps.fetchImpl(resolvePublicUrl(entry.file));
-      if (!response.ok) return null;
+      const response = await this.deps.fetchImpl(
+        resolvePublicUrl(entry.file),
+        signal ? { signal } : undefined,
+      );
+      if (!response.ok || signal?.aborted) return null;
       const raw = await response.arrayBuffer();
+      if (signal?.aborted) return null;
       return await ctx.decodeAudioData(raw.slice(0));
     } catch {
       return null;
@@ -236,6 +266,7 @@ export class ClockAudioEngine {
     destination: AudioNode,
     buffer: AudioBuffer,
     loop: boolean,
+    onEnded?: () => void,
   ): ActivePlayback {
     const source = ctx.createBufferSource();
     source.buffer = buffer;
@@ -243,12 +274,14 @@ export class ClockAudioEngine {
     source.connect(destination);
     let stopped = false;
     source.onended = () => {
+      if (stopped) return;
       stopped = true;
       try {
         source.disconnect();
       } catch {
         // already disconnected
       }
+      onEnded?.();
     };
     source.start(0);
     return {
@@ -270,36 +303,90 @@ export class ClockAudioEngine {
     catalog: readonly RingtoneEntry[] = DEFAULT_RINGTONE_CATALOG,
   ): Promise<void> {
     const token = ++this.previewToken;
+    this.previewAbortController?.abort();
+    this.previewAbortController = null;
     this.activePreview?.stop();
     this.activePreview = null;
 
-    if (isSilentSoundId(soundId)) return;
+    if (isSilentSoundId(soundId)) {
+      this.setActivePreviewId(null);
+      return;
+    }
+
+    // Track loading/decoding synchronously so a rapid second tap cancels immediately.
+    this.setActivePreviewId(soundId);
 
     const graph = this.ensureGraph();
-    if (!graph) return;
+    if (!graph) {
+      if (token === this.previewToken) this.setActivePreviewId(null);
+      return;
+    }
+
+    const abortController =
+      typeof AbortController !== 'undefined' ? new AbortController() : null;
+    this.previewAbortController = abortController;
 
     await resumeBounded(graph.ctx, this.deps.resumeTimeoutMs);
     if (token !== this.previewToken) return;
 
-    const buffer = await this.resolveAudioBuffer(graph.ctx, soundId, catalog);
+    const buffer = await this.resolveAudioBuffer(
+      graph.ctx,
+      soundId,
+      catalog,
+      abortController?.signal,
+    );
     if (token !== this.previewToken) return;
 
+    if (this.previewAbortController === abortController) {
+      this.previewAbortController = null;
+    }
+
+    const onNaturalEnd = () => {
+      if (token === this.previewToken) {
+        this.activePreview = null;
+        this.setActivePreviewId(null);
+      }
+    };
+
     if (buffer) {
-      this.activePreview = this.playBuffer(graph.ctx, graph.gain, buffer, false);
+      this.activePreview = this.playBuffer(
+        graph.ctx,
+        graph.gain,
+        buffer,
+        false,
+        onNaturalEnd,
+      );
     } else {
-      this.activePreview = this.deps.startSynth(
+      const handle = this.deps.startSynth(
         graph.ctx,
         graph.gain,
         soundId,
         false,
       );
+      handle.onEnded?.(onNaturalEnd);
+      this.activePreview = handle;
     }
+  }
+
+  async togglePreview(
+    soundId: string,
+    catalog: readonly RingtoneEntry[] = DEFAULT_RINGTONE_CATALOG,
+  ): Promise<boolean> {
+    if (isSilentSoundId(soundId) || this.activePreviewId === soundId) {
+      this.stopPreview();
+      return false;
+    }
+    await this.previewSound(soundId, catalog);
+    return this.activePreviewId === soundId;
   }
 
   stopPreview(): void {
     this.previewToken++;
+    this.previewAbortController?.abort();
+    this.previewAbortController = null;
     this.activePreview?.stop();
     this.activePreview = null;
+    this.setActivePreviewId(null);
   }
 
   async startRinging(

@@ -1,5 +1,6 @@
 export interface SynthPlaybackHandle {
   stop: () => void;
+  onEnded?: (cb: () => void) => void;
 }
 
 interface SynthMotif {
@@ -83,6 +84,7 @@ export function startSynthPattern(
 ): SynthPlaybackHandle {
   const motif = selectMotif(soundId);
   let stopped = false;
+  let endedCallback: (() => void) | null = null;
   let timerId: number | undefined;
   const activeNodes = new Set<OscillatorNode>();
   const activeGains = new Set<GainNode>();
@@ -117,6 +119,11 @@ export function startSynthPattern(
           env.disconnect();
         } catch {
           // ignore disconnect race
+        }
+        if (!stopped && !loop && activeNodes.size === 0) {
+          const cb = endedCallback;
+          endedCallback = null;
+          cb?.();
         }
       };
 
@@ -159,6 +166,9 @@ export function startSynthPattern(
       }
       activeNodes.clear();
       activeGains.clear();
+    },
+    onEnded(cb) {
+      endedCallback = cb;
     },
   };
 }
