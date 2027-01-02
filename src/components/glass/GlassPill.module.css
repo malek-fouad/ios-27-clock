@@ -11,6 +11,15 @@
   user-select: none;
 }
 
+.content {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
 .pill {
   height: 38px;
   min-width: 68px;

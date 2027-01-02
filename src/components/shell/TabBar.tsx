@@ -22,7 +22,7 @@ const TABS: readonly TabDef[] = [
     id: 'world-clock',
     label: 'World Clock',
     renderIcon: () => (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" shapeRendering="geometricPrecision">
         <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.6" />
         <ellipse cx="12" cy="12" rx="4.2" ry="9" stroke="currentColor" strokeWidth="1.5" />
         <path d="M3.5 9h17M3.5 15h17" stroke="currentColor" strokeWidth="1.4" />
@@ -33,7 +33,7 @@ const TABS: readonly TabDef[] = [
     id: 'alarms',
     label: 'Alarms',
     renderIcon: (active) => (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" shapeRendering="geometricPrecision">
         <path
           d="M5.2 4.6L2.8 7M18.8 4.6L21.2 7"
           stroke="currentColor"
@@ -66,7 +66,7 @@ const TABS: readonly TabDef[] = [
     id: 'stopwatch',
     label: 'Stopwatch',
     renderIcon: () => (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" shapeRendering="geometricPrecision">
         <path
           d="M9.5 2.8h5M12 2.8v2.6"
           stroke="currentColor"
@@ -93,7 +93,7 @@ const TABS: readonly TabDef[] = [
     id: 'timers',
     label: 'Timers',
     renderIcon: () => (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" shapeRendering="geometricPrecision">
         <path
           d="M12 3.8A8.2 8.2 0 1 1 6.2 6.2"
           stroke="currentColor"
@@ -134,6 +134,8 @@ export function TabBar({
     <nav
       ref={navRef}
       data-webgl-glass={webglActive ? 'true' : undefined}
+      data-glass-tint={webglActive ? 'neutral' : undefined}
+      data-glass-layer={webglActive ? 'overlay' : undefined}
       data-config={webglConfig}
       className={`${styles.wrapper} ${glass.glassPill}`}
       role="tablist"

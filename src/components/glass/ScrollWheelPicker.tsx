@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
+import { getElementRenderScale } from './scaleUtils';
 import styles from './ScrollWheelPicker.module.css';
 
 export interface WheelOption<T extends string | number> {
@@ -12,6 +13,7 @@ interface ScrollWheelPickerProps<T extends string | number> {
   value: T;
   onChange: (next: T) => void;
   unitLabel?: string;
+  unitWidth?: number;
   ariaLabel: string;
   showSelectionBand?: boolean;
 }
@@ -24,6 +26,7 @@ export function ScrollWheelPicker<T extends string | number>({
   value,
   onChange,
   unitLabel,
+  unitWidth = 46,
   ariaLabel,
   showSelectionBand = true,
 }: ScrollWheelPickerProps<T>) {
@@ -37,6 +40,7 @@ export function ScrollWheelPicker<T extends string | number>({
   const draggingRef = useRef(false);
   const capturedRef = useRef(false);
   const startYRef = useRef(0);
+  const scaleRef = useRef(1);
   const offsetRef = useRef(0);
 
   const commitIndex = useCallback(
@@ -88,12 +92,13 @@ export function ScrollWheelPicker<T extends string | number>({
     draggingRef.current = true;
     capturedRef.current = false;
     startYRef.current = event.clientY;
+    scaleRef.current = getElementRenderScale(event.currentTarget);
     offsetRef.current = 0;
   };
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (!draggingRef.current) return;
-    const dy = event.clientY - startYRef.current;
+    const dy = (event.clientY - startYRef.current) / scaleRef.current;
     if (!capturedRef.current && Math.abs(dy) > 4) {
       capturedRef.current = true;
       setIsDragging(true);
@@ -137,11 +142,39 @@ export function ScrollWheelPicker<T extends string | number>({
 
   const virtualIndex = activeIndex - dragOffsetPx / ROW_HEIGHT;
 
+  const renderedItems = items.map((item, idx) => {
+    const delta = idx - virtualIndex;
+    if (Math.abs(delta) > VISIBLE_RADIUS + 0.6) return null;
+    const rotateX = Math.max(-68, Math.min(68, delta * -22));
+    const translateY = delta * ROW_HEIGHT;
+    const opacity = Math.max(0, 1 - Math.abs(delta) / (VISIBLE_RADIUS + 0.4));
+    const isCenter = Math.abs(delta) < 0.5;
+    return (
+      <div
+        key={String(item.value)}
+        role="option"
+        aria-selected={idx === activeIndex}
+        className={`${styles.item} ${unitLabel ? styles.itemRight : ''} ${isCenter ? styles.itemActive : ''}`}
+        style={{
+          transform: `translateY(${translateY}px) rotateX(${rotateX}deg)`,
+          opacity,
+          transition: isDragging
+            ? 'none'
+            : 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease',
+        }}
+        onClick={() => commitIndex(idx)}
+      >
+        <span>{item.label}</span>
+      </div>
+    );
+  });
+
   return (
     <div
       ref={wheelRef}
       className={styles.wheel}
       role="listbox"
+      data-smooth-scroll-ignore="true"
       tabIndex={0}
       aria-label={ariaLabel}
       onPointerDown={handlePointerDown}
@@ -154,38 +187,20 @@ export function ScrollWheelPicker<T extends string | number>({
         {showSelectionBand ? (
           <div className={styles.selectionBand} aria-hidden="true" />
         ) : null}
-        {items.map((item, idx) => {
-          const delta = idx - virtualIndex;
-          if (Math.abs(delta) > VISIBLE_RADIUS + 0.6) return null;
-          const rotateX = Math.max(-68, Math.min(68, delta * -22));
-          const translateY = delta * ROW_HEIGHT;
-          const opacity = Math.max(
-            0,
-            1 - Math.abs(delta) / (VISIBLE_RADIUS + 0.4),
-          );
-          const isCenter = Math.abs(delta) < 0.5;
-          return (
-            <div
-              key={String(item.value)}
-              role="option"
-              aria-selected={idx === activeIndex}
-              className={`${styles.item} ${isCenter ? styles.itemActive : ''}`}
-              style={{
-                transform: `translateY(${translateY}px) rotateX(${rotateX}deg)`,
-                opacity,
-                transition: isDragging
-                  ? 'none'
-                  : 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease',
-              }}
-              onClick={() => commitIndex(idx)}
+        {unitLabel ? (
+          <div className={styles.pairedLayout}>
+            <div className={styles.drumColumn}>{renderedItems}</div>
+            <span
+              className={styles.staticUnit}
+              style={{ width: `${unitWidth}px` }}
+              aria-hidden="true"
             >
-              <span>{item.label}</span>
-              {unitLabel && isCenter ? (
-                <span className={styles.unit}>{unitLabel}</span>
-              ) : null}
-            </div>
-          );
-        })}
+              {unitLabel}
+            </span>
+          </div>
+        ) : (
+          renderedItems
+        )}
       </div>
     </div>
   );

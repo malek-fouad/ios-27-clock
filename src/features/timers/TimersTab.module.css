@@ -17,8 +17,8 @@
   justify-content: space-between;
   background: linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0.88) 0%,
-    rgba(0, 0, 0, 0.56) 62%,
+    rgba(0, 0, 0, 0.68) 0%,
+    rgba(0, 0, 0, 0.22) 56%,
     rgba(0, 0, 0, 0) 100%
   );
   pointer-events: none;
@@ -36,7 +36,7 @@
   margin-left: auto;
 }
 
-@media (min-width: 520px) {
+@media (min-width: 521px) {
   :global([data-bezel="true"]) .settingsGear {
     display: none;
   }
@@ -125,11 +125,10 @@
 }
 
 .recentPlayBtn {
+  position: relative;
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: rgba(18, 62, 29, 0.78);
-  border: 1px solid rgba(48, 209, 88, 0.3);
   color: var(--accent-green);
   display: inline-flex;
   align-items: center;
@@ -149,7 +148,7 @@
   flex-shrink: 0;
 }
 
-@media (max-width: 519px) {
+@media (max-width: 520px) {
   .floatingHeader {
     top: 0;
     padding-top: max(14px, env(safe-area-inset-top, 14px));
@@ -159,4 +158,17 @@
     padding-top: calc(max(14px, env(safe-area-inset-top, 14px)) + 50px);
     padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
   }
+}
+
+:global(html[data-tauri='true']) .floatingHeader {
+  padding-top: 54px;
+}
+
+:global(html[data-tauri='true']) .scrollArea {
+  padding-top: 104px;
+  padding-bottom: 112px;
+}
+
+:global(html[data-tauri='true']) .settingsGear {
+  display: none;
 }

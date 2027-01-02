@@ -27,6 +27,11 @@ describe('persistence (ios-clock-v1)', () => {
     state.settings.preferSingleTapStop = true;
     state.settings.alarmTimerVolume = 0.45;
     state.settings.fullscreenDesktop = true;
+    state.settings.desktopViewportFit = 'scroll';
+    state.settings.showBatteryPercentage = false;
+    state.settings.smoothScrolling = false;
+    state.settings.lastTimerDurationSec = 5;
+    state.settings.lastTimerSoundId = 'stop-playing';
     state.stopwatch = {
       status: 'running',
       accumulatedMs: 1200,
@@ -112,6 +117,10 @@ describe('persistence (ios-clock-v1)', () => {
         settings: {
           glassOpacity: 2,
           alarmTimerVolume: -0.5,
+          desktopViewportFit: 'invalid',
+          smoothScrolling: 'invalid',
+          lastTimerDurationSec: 0,
+          lastTimerSoundId: '',
         },
       }),
     });
@@ -119,6 +128,11 @@ describe('persistence (ios-clock-v1)', () => {
     const loaded = loadPersistedState(storage);
     expect(loaded.settings.glassOpacity).toBe(0.85);
     expect(loaded.settings.alarmTimerVolume).toBe(0);
+    expect(loaded.settings.desktopViewportFit).toBe('scale');
+    expect(loaded.settings.showBatteryPercentage).toBe(true);
+    expect(loaded.settings.smoothScrolling).toBe(true);
+    expect(loaded.settings.lastTimerDurationSec).toBe(1);
+    expect(loaded.settings.lastTimerSoundId).toBe('radial');
   });
 
   it('recovers partial schema objects, deduplicates activeSnoozes, normalizes 0ms paused timers, and sanitizes pendingAlarmAlerts', () => {

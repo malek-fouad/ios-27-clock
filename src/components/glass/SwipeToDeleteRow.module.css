@@ -6,9 +6,9 @@
 
 .deleteAction {
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
   width: 84px;
   background: var(--accent-red);
   color: #ffffff;

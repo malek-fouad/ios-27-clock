@@ -17,8 +17,8 @@
   justify-content: space-between;
   background: linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0.88) 0%,
-    rgba(0, 0, 0, 0.56) 62%,
+    rgba(0, 0, 0, 0.68) 0%,
+    rgba(0, 0, 0, 0.22) 56%,
     rgba(0, 0, 0, 0) 100%
   );
   pointer-events: none;
@@ -36,7 +36,7 @@
   margin-left: auto;
 }
 
-@media (min-width: 520px) {
+@media (min-width: 521px) {
   :global([data-bezel="true"]) .settingsGear {
     display: none;
   }
@@ -91,20 +91,12 @@
 
 .changePill {
   height: 30px;
+  min-width: 76px;
   padding: 0 14px;
-  border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: var(--accent-orange);
-  background: rgba(44, 44, 48, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
   flex-shrink: 0;
-  transition: transform 140ms ease, background-color 140ms ease;
-}
-
-.changePill:active {
-  transform: scale(0.95);
 }
 
 .otherHeader {
@@ -235,7 +227,7 @@
   font-size: 15px;
 }
 
-@media (max-width: 519px) {
+@media (max-width: 520px) {
   .floatingHeader {
     top: 0;
     padding-top: max(14px, env(safe-area-inset-top, 14px));
@@ -245,4 +237,17 @@
     padding-top: calc(max(14px, env(safe-area-inset-top, 14px)) + 50px);
     padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
   }
+}
+
+:global(html[data-tauri='true']) .floatingHeader {
+  padding-top: 54px;
+}
+
+:global(html[data-tauri='true']) .scrollArea {
+  padding-top: 104px;
+  padding-bottom: 112px;
+}
+
+:global(html[data-tauri='true']) .settingsGear {
+  display: none;
 }

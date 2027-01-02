@@ -8,7 +8,12 @@ export interface ClockSettings {
   preferSingleTapStop: boolean;
   alarmTimerVolume: number;
   fullscreenDesktop: boolean;
+  desktopViewportFit: 'scale' | 'scroll';
   worldClockViewMode: 'digital' | 'analog';
+  showBatteryPercentage: boolean;
+  smoothScrolling: boolean;
+  lastTimerDurationSec: number;
+  lastTimerSoundId: string;
 }
 
 export interface WorldClockEntry {

@@ -52,7 +52,7 @@ const SNOOZE_DURATION_OPTIONS: readonly WheelOption<number>[] = Array.from(
   { length: SNOOZE_MAX_MINUTES - SNOOZE_MIN_MINUTES + 1 },
   (_, i) => {
     const mins = SNOOZE_MIN_MINUTES + i;
-    return { value: mins, label: `${mins} min` };
+    return { value: mins, label: String(mins) };
   },
 );
 
@@ -272,6 +272,8 @@ export function SleepScheduleSheet({
                         items={SNOOZE_DURATION_OPTIONS}
                         value={snoozeDurationMinutes}
                         onChange={setSnoozeDurationMinutes}
+                        unitLabel="min"
+                        unitWidth={34}
                         ariaLabel="Sleep snooze duration in minutes"
                       />
                     </div>

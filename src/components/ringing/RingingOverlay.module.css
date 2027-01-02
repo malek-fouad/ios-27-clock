@@ -124,7 +124,7 @@
   }
 }
 
-@media (max-width: 519px) {
+@media (max-width: 520px) {
   .overlay {
     padding-bottom: max(42px, env(safe-area-inset-bottom, 42px));
   }

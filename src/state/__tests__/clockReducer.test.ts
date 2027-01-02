@@ -37,6 +37,9 @@ describe('clockReducer', () => {
         use24Hour: true,
         preferSingleTapStop: true,
         fullscreenDesktop: true,
+        desktopViewportFit: 'scroll',
+        showBatteryPercentage: false,
+        smoothScrolling: false,
         glassOpacity: 99,
         alarmTimerVolume: -2,
       },
@@ -44,6 +47,9 @@ describe('clockReducer', () => {
     expect(next.persisted.settings.use24Hour).toBe(true);
     expect(next.persisted.settings.preferSingleTapStop).toBe(true);
     expect(next.persisted.settings.fullscreenDesktop).toBe(true);
+    expect(next.persisted.settings.desktopViewportFit).toBe('scroll');
+    expect(next.persisted.settings.showBatteryPercentage).toBe(false);
+    expect(next.persisted.settings.smoothScrolling).toBe(false);
     expect(next.persisted.settings.glassOpacity).toBe(0.85);
     expect(next.persisted.settings.alarmTimerVolume).toBe(0);
   });
@@ -208,9 +214,32 @@ describe('clockReducer', () => {
     state = clockReducer(state, { type: 'CANCEL_TIMER', id: 't1' });
     expect(state.persisted.timers.map((t) => t.id)).toEqual(['t2']);
 
+    state = clockReducer(state, {
+      type: 'START_TIMER',
+      id: 't-remember',
+      label: 'Quick Tea',
+      durationMs: 5_000,
+      soundId: 'little-bird',
+      nowPerf: 100,
+      nowWall: 1000,
+    });
+    expect(state.persisted.settings.lastTimerDurationSec).toBe(5);
+    expect(state.persisted.settings.lastTimerSoundId).toBe('little-bird');
+
+    state = clockReducer(state, {
+      type: 'COMPLETE_TIMERS',
+      ids: ['t-remember'],
+      nowWall: 6_000,
+    });
+    state = clockReducer(state, { type: 'DISMISS_ACTIVE_ALERT' });
+    state = clockReducer(state, { type: 'CANCEL_TIMER', id: 't-remember' });
+    expect(state.persisted.settings.lastTimerDurationSec).toBe(5);
+    expect(state.persisted.settings.lastTimerSoundId).toBe('little-bird');
+
+    const recentCountBefore = state.persisted.recentTimers.length;
     const recentId = state.persisted.recentTimers[0]!.id;
     state = clockReducer(state, { type: 'DELETE_RECENT_TIMER', id: recentId });
-    expect(state.persisted.recentTimers).toHaveLength(1);
+    expect(state.persisted.recentTimers).toHaveLength(recentCountBefore - 1);
   });
 
   it('completes and enqueues ringing alert instead of deadlocking when PAUSE_TIMER runs at 0ms remaining', () => {

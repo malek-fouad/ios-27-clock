@@ -123,6 +123,7 @@ export function AlarmsTab({ onOpenSettings }: AlarmsTabProps) {
             onClick={() => {
               setSwipedRowId(null);
               setEditMode((prev) => !prev);
+              notifyMainSceneChanged();
             }}
           >
             {editMode ? 'Done' : 'Edit'}
@@ -188,13 +189,15 @@ export function AlarmsTab({ onOpenSettings }: AlarmsTabProps) {
                   <span className={styles.noAlarm}>No Alarm</span>
                 )}
               </div>
-              <button
-                type="button"
+              <GlassPill
+                variant="pill"
+                tint="orange"
+                layer="content"
                 className={styles.changePill}
                 onClick={openSleepSheet}
               >
                 {sleepSchedule.enabled ? 'CHANGE' : 'SET UP'}
-              </button>
+              </GlassPill>
             </div>
           </section>
 
@@ -247,7 +250,10 @@ export function AlarmsTab({ onOpenSettings }: AlarmsTabProps) {
                         }
                       >
                         <div className={styles.alarmRow}>
-                          <AnimatePresence initial={false}>
+                          <AnimatePresence
+                            initial={false}
+                            onExitComplete={notifyMainSceneChanged}
+                          >
                             {editMode ? (
                               <motion.div
                                 key="del"

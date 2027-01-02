@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 import { GlassPill } from '../../components/glass/GlassPill';
+import { WebGLGlassButton } from '../../components/glass/WebGLGlassButton';
+import { getElementRenderScale } from '../../components/glass/scaleUtils';
 import { useClock } from '../../state/clockStore';
-import glass from '../../styles/glass.module.css';
 import { AnalogStopwatch } from './AnalogStopwatch';
 import {
   createStopwatchSpaceController,
@@ -59,6 +60,7 @@ export function StopwatchTab({ onOpenSettings }: StopwatchTabProps) {
     ),
   }));
   const swipeStartXRef = useRef<number | null>(null);
+  const swipeScaleRef = useRef(1);
   const [swipeDragPx, setSwipeDragPx] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -179,13 +181,14 @@ export function StopwatchTab({ onOpenSettings }: StopwatchTabProps) {
 
   const handleSwipeStart = (event: PointerEvent<HTMLDivElement>) => {
     swipeStartXRef.current = event.clientX;
+    swipeScaleRef.current = getElementRenderScale(event.currentTarget);
     setSwipeDragPx(0);
     setIsDragging(true);
   };
 
   const handleSwipeMove = (event: PointerEvent<HTMLDivElement>) => {
     if (swipeStartXRef.current === null) return;
-    setSwipeDragPx(event.clientX - swipeStartXRef.current);
+    setSwipeDragPx((event.clientX - swipeStartXRef.current) / swipeScaleRef.current);
   };
 
   const handleSwipeEnd = () => {
@@ -254,14 +257,16 @@ export function StopwatchTab({ onOpenSettings }: StopwatchTabProps) {
       </div>
 
       <div className={styles.controls}>
-        <button
-          type="button"
-          className={`${styles.controlBtn} ${glass.glassControl} ${glass.interactive} ${styles.btnLap}`}
+        <WebGLGlassButton
+          preset="control"
+          tint="neutral"
+          stateKey={`${stopwatch.status}-${isIdle}`}
+          className={`${styles.controlBtn} ${styles.btnLap}`}
           disabled={isIdle}
           onClick={handleLeftButton}
         >
           {stopwatch.status === 'paused' ? 'Reset' : 'Lap'}
-        </button>
+        </WebGLGlassButton>
 
         <div className={styles.dots} role="group" aria-label="Stopwatch face">
           <button
@@ -288,15 +293,17 @@ export function StopwatchTab({ onOpenSettings }: StopwatchTabProps) {
           </button>
         </div>
 
-        <button
-          type="button"
-          className={`${styles.controlBtn} ${glass.glassControl} ${glass.interactive} ${
+        <WebGLGlassButton
+          preset="control"
+          tint={isRunning ? 'crimson' : 'emerald'}
+          stateKey={isRunning ? 'stop' : 'start'}
+          className={`${styles.controlBtn} ${
             isRunning ? styles.btnStop : styles.btnStart
           }`}
           onClick={handleToggleStartStop}
         >
           {isRunning ? 'Stop' : 'Start'}
-        </button>
+        </WebGLGlassButton>
       </div>
 
       <div className={styles.lapList} aria-label="Laps">

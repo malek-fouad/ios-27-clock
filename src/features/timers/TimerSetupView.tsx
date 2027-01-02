@@ -12,7 +12,7 @@ import {
   IOS_SPRING_SNAPPY,
   notifyMainSceneChanged,
 } from '../../styles/appleMotion';
-import glass from '../../styles/glass.module.css';
+import { WebGLGlassButton } from '../../components/glass/WebGLGlassButton';
 import type { CustomRingtoneMeta, RecentTimer } from '../../types/clock';
 import { formatRecentDuration } from './timerMath';
 import styles from './TimerSetupView.module.css';
@@ -20,8 +20,12 @@ import styles from './TimerSetupView.module.css';
 interface TimerSetupViewProps {
   hasActiveTimers: boolean;
   editMode: boolean;
+  initialDurationSec: number;
+  initialSoundId: string;
   recentTimers: readonly RecentTimer[];
   customRingtones: readonly CustomRingtoneMeta[];
+  onChangeDurationSec: (durationSec: number) => void;
+  onChangeSoundId: (soundId: string) => void;
   onStartTimer: (payload: {
     durationMs: number;
     label: string;
@@ -47,19 +51,56 @@ const SECOND_OPTIONS: readonly WheelOption<number>[] = Array.from(
 export function TimerSetupView({
   hasActiveTimers,
   editMode,
+  initialDurationSec,
+  initialSoundId,
   recentTimers,
   customRingtones,
+  onChangeDurationSec,
+  onChangeSoundId,
   onStartTimer,
   onCancelSetup,
   onDeleteRecent,
 }: TimerSetupViewProps) {
-  const [hours, setHours] = useState(0);
-  const [minutes, setMinutes] = useState(3);
-  const [seconds, setSeconds] = useState(0);
+  const safeInitialSec = Math.max(
+    1,
+    Math.min(86399, Math.round(initialDurationSec || 180)),
+  );
+  const [hours, setHours] = useState(() => Math.floor(safeInitialSec / 3600));
+  const [minutes, setMinutes] = useState(() =>
+    Math.floor((safeInitialSec % 3600) / 60),
+  );
+  const [seconds, setSeconds] = useState(() => safeInitialSec % 60);
   const [label, setLabel] = useState('');
-  const [soundId, setSoundId] = useState('radial');
+  const [soundId, setSoundId] = useState(() => initialSoundId || 'radial');
   const [soundPickerOpen, setSoundPickerOpen] = useState(false);
   const [swipedRowId, setSwipedRowId] = useState<string | null>(null);
+
+  const commitDuration = (h: number, m: number, s: number) => {
+    const totalSec = h * 3600 + m * 60 + s;
+    if (totalSec >= 1) {
+      onChangeDurationSec(totalSec);
+    }
+  };
+
+  const handleChangeHours = (nextHours: number) => {
+    setHours(nextHours);
+    commitDuration(nextHours, minutes, seconds);
+  };
+
+  const handleChangeMinutes = (nextMinutes: number) => {
+    setMinutes(nextMinutes);
+    commitDuration(hours, nextMinutes, seconds);
+  };
+
+  const handleChangeSeconds = (nextSeconds: number) => {
+    setSeconds(nextSeconds);
+    commitDuration(hours, minutes, nextSeconds);
+  };
+
+  const handleSelectSound = (nextSoundId: string) => {
+    setSoundId(nextSoundId);
+    onChangeSoundId(nextSoundId);
+  };
 
   const totalDurationMs = useMemo(
     () => (hours * 3600 + minutes * 60 + seconds) * 1000,
@@ -84,33 +125,38 @@ export function TimerSetupView({
         <ScrollWheelPicker
           items={HOUR_OPTIONS}
           value={hours}
-          onChange={setHours}
+          onChange={handleChangeHours}
           unitLabel={hours === 1 ? 'hour' : 'hours'}
+          unitWidth={46}
           ariaLabel="Hours"
           showSelectionBand={false}
         />
         <ScrollWheelPicker
           items={MINUTE_OPTIONS}
           value={minutes}
-          onChange={setMinutes}
+          onChange={handleChangeMinutes}
           unitLabel="min"
+          unitWidth={32}
           ariaLabel="Minutes"
           showSelectionBand={false}
         />
         <ScrollWheelPicker
           items={SECOND_OPTIONS}
           value={seconds}
-          onChange={setSeconds}
+          onChange={handleChangeSeconds}
           unitLabel="sec"
+          unitWidth={32}
           ariaLabel="Seconds"
           showSelectionBand={false}
         />
       </div>
 
       <div className={styles.controls}>
-        <button
-          type="button"
-          className={`${styles.circleBtn} ${glass.glassControl} ${glass.interactive} ${styles.btnCancel}`}
+        <WebGLGlassButton
+          preset="control"
+          tint="neutral"
+          stateKey={hasActiveTimers}
+          className={`${styles.circleBtn} ${styles.btnCancel}`}
           disabled={!hasActiveTimers}
           aria-label="Cancel timer setup"
           onClick={onCancelSetup}
@@ -123,11 +169,13 @@ export function TimerSetupView({
               strokeLinecap="round"
             />
           </svg>
-        </button>
+        </WebGLGlassButton>
 
-        <button
-          type="button"
-          className={`${styles.circleBtn} ${glass.glassControl} ${glass.interactive} ${styles.btnStart}`}
+        <WebGLGlassButton
+          preset="control"
+          tint="emerald"
+          stateKey={totalDurationMs > 0}
+          className={`${styles.circleBtn} ${styles.btnStart}`}
           disabled={totalDurationMs <= 0}
           aria-label="Start timer"
           onClick={handleStart}
@@ -135,7 +183,7 @@ export function TimerSetupView({
           <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
             <path d="M7.5 4.8L19.2 12L7.5 19.2V4.8Z" />
           </svg>
-        </button>
+        </WebGLGlassButton>
       </div>
 
       <div className={styles.card}>
@@ -201,7 +249,10 @@ export function TimerSetupView({
                     onDelete={() => onDeleteRecent(recent.id)}
                   >
                     <div className={styles.recentRow}>
-                      <AnimatePresence initial={false}>
+                      <AnimatePresence
+                        initial={false}
+                        onExitComplete={notifyMainSceneChanged}
+                      >
                         {editMode ? (
                           <motion.div
                             key="del"
@@ -265,32 +316,37 @@ export function TimerSetupView({
 
                       <AnimatePresence mode="popLayout" initial={false}>
                         {!editMode ? (
-                          <motion.button
+                          <motion.div
                             key="play"
-                            type="button"
-                            className={`${styles.recentPlayBtn} ${glass.interactive}`}
-                            aria-label={`Start ${formatRecentDuration(recent.durationMs)} timer`}
                             initial={{ opacity: 0, scale: 0.9 }}
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.9 }}
                             transition={IOS_SPRING_SNAPPY}
-                            onClick={() =>
-                              onStartTimer({
-                                durationMs: recent.durationMs,
-                                label: recent.label,
-                                soundId: recent.soundId,
-                              })
-                            }
+                            style={{ flexShrink: 0 }}
                           >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 24 24"
-                              fill="currentColor"
+                            <WebGLGlassButton
+                              preset="circle"
+                              tint="emerald"
+                              className={styles.recentPlayBtn}
+                              aria-label={`Start ${formatRecentDuration(recent.durationMs)} timer`}
+                              onClick={() =>
+                                onStartTimer({
+                                  durationMs: recent.durationMs,
+                                  label: recent.label,
+                                  soundId: recent.soundId,
+                                })
+                              }
                             >
-                              <path d="M7.5 4.8L19.2 12L7.5 19.2V4.8Z" />
-                            </svg>
-                          </motion.button>
+                              <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="currentColor"
+                              >
+                                <path d="M7.5 4.8L19.2 12L7.5 19.2V4.8Z" />
+                              </svg>
+                            </WebGLGlassButton>
+                          </motion.div>
                         ) : null}
                       </AnimatePresence>
                     </div>
@@ -307,7 +363,7 @@ export function TimerSetupView({
         mode="timer"
         presentation="sheet"
         selectedSoundId={soundId}
-        onSelect={setSoundId}
+        onSelect={handleSelectSound}
         onClose={() => setSoundPickerOpen(false)}
       />
     </div>

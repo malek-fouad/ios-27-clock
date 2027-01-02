@@ -1,5 +1,5 @@
 import { GlassPill } from '../../components/glass/GlassPill';
-import glass from '../../styles/glass.module.css';
+import { WebGLGlassButton } from '../../components/glass/WebGLGlassButton';
 import type { TimerItem } from '../../types/clock';
 import { RadialProgressRing } from './RadialProgressRing';
 import { computeTimerEndWallMs, formatTimerCountdown } from './timerMath';
@@ -58,23 +58,26 @@ export function ActiveTimerExpanded({
       </div>
 
       <div className={styles.expandedControls}>
-        <button
-          type="button"
-          className={`${styles.circleBtn} ${glass.glassControl} ${glass.interactive} ${styles.btnCancel}`}
+        <WebGLGlassButton
+          preset="control"
+          tint="neutral"
+          className={`${styles.circleBtn} ${styles.btnCancel}`}
           onClick={onCancel}
         >
           Cancel
-        </button>
+        </WebGLGlassButton>
 
-        <button
-          type="button"
-          className={`${styles.circleBtn} ${glass.glassControl} ${glass.interactive} ${
+        <WebGLGlassButton
+          preset="control"
+          tint={isPaused ? 'emerald' : 'amber'}
+          stateKey={isPaused ? 'resume' : 'pause'}
+          className={`${styles.circleBtn} ${
             isPaused ? styles.btnResume : styles.btnPause
           }`}
           onClick={isPaused ? onResume : onPause}
         >
           {isPaused ? 'Resume' : 'Pause'}
-        </button>
+        </WebGLGlassButton>
       </div>
     </div>
   );
@@ -152,9 +155,11 @@ export function ActiveTimerRow({
       </button>
 
       {!editMode ? (
-        <button
-          type="button"
-          className={`${styles.compactToggle} ${glass.interactive} ${
+        <WebGLGlassButton
+          preset="circle"
+          tint={isPaused ? 'emerald' : 'amber'}
+          stateKey={isPaused ? 'resume' : 'pause'}
+          className={`${styles.compactToggle} ${
             isPaused ? styles.toggleResume : styles.togglePause
           }`}
           aria-label={isPaused ? `Resume ${timer.label || 'Timer'}` : `Pause ${timer.label || 'Timer'}`}
@@ -170,7 +175,7 @@ export function ActiveTimerRow({
               <rect x="9.4" y="2.5" width="3.6" height="11" rx="1" />
             </svg>
           )}
-        </button>
+        </WebGLGlassButton>
       ) : null}
     </div>
   );

@@ -8,7 +8,7 @@ import {
   IOS_SPRING_SNAPPY,
   notifyMainSceneChanged,
 } from '../../styles/appleMotion';
-import glass from '../../styles/glass.module.css';
+import { WebGLGlassButton } from '../../components/glass/WebGLGlassButton';
 import { ActiveTimerExpanded, ActiveTimerRow } from './ActiveTimerView';
 import { TimerSetupView } from './TimerSetupView';
 import { formatRecentDuration, getTimerRemainingMs } from './timerMath';
@@ -128,7 +128,11 @@ export function TimersTab({ onOpenSettings }: TimersTabProps) {
     : activeTimers.length > 0 || recentTimers.length > 0;
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
+    <AnimatePresence
+      mode="wait"
+      initial={false}
+      onExitComplete={notifyMainSceneChanged}
+    >
       {expandedTimer ? (
         <motion.div
           key={`expanded-${expandedTimer.id}`}
@@ -215,6 +219,7 @@ export function TimersTab({ onOpenSettings }: TimersTabProps) {
                   onClick={() => {
                     setSwipedRowId(null);
                     setEditMode((prev) => !prev);
+                    notifyMainSceneChanged();
                   }}
                 >
                   {editMode ? 'Done' : 'Edit'}
@@ -251,6 +256,20 @@ export function TimersTab({ onOpenSettings }: TimersTabProps) {
                 <TimerSetupView
                   hasActiveTimers={activeTimers.length > 0}
                   editMode={editMode}
+                  initialDurationSec={settings.lastTimerDurationSec}
+                  initialSoundId={settings.lastTimerSoundId}
+                  onChangeDurationSec={(lastTimerDurationSec) =>
+                    dispatch({
+                      type: 'UPDATE_SETTINGS',
+                      patch: { lastTimerDurationSec },
+                    })
+                  }
+                  onChangeSoundId={(lastTimerSoundId) =>
+                    dispatch({
+                      type: 'UPDATE_SETTINGS',
+                      patch: { lastTimerSoundId },
+                    })
+                  }
                   recentTimers={recentTimers}
                   customRingtones={customRingtones}
                   onStartTimer={handleStartTimer}
@@ -364,7 +383,10 @@ export function TimersTab({ onOpenSettings }: TimersTabProps) {
                                 }
                               >
                                 <div className={styles.recentRow}>
-                                  <AnimatePresence initial={false}>
+                                  <AnimatePresence
+                                    initial={false}
+                                    onExitComplete={notifyMainSceneChanged}
+                                  >
                                     {editMode ? (
                                       <motion.div
                                         key="del"
@@ -436,32 +458,37 @@ export function TimersTab({ onOpenSettings }: TimersTabProps) {
                                     initial={false}
                                   >
                                     {!editMode ? (
-                                      <motion.button
+                                      <motion.div
                                         key="play"
-                                        type="button"
-                                        className={`${styles.recentPlayBtn} ${glass.interactive}`}
-                                        aria-label={`Start ${formatRecentDuration(recent.durationMs)} timer`}
                                         initial={{ opacity: 0, scale: 0.9 }}
                                         animate={{ opacity: 1, scale: 1 }}
                                         exit={{ opacity: 0, scale: 0.9 }}
                                         transition={IOS_SPRING_SNAPPY}
-                                        onClick={() =>
-                                          handleStartTimer({
-                                            durationMs: recent.durationMs,
-                                            label: recent.label,
-                                            soundId: recent.soundId,
-                                          })
-                                        }
+                                        style={{ flexShrink: 0 }}
                                       >
-                                        <svg
-                                          width="16"
-                                          height="16"
-                                          viewBox="0 0 24 24"
-                                          fill="currentColor"
+                                        <WebGLGlassButton
+                                          preset="circle"
+                                          tint="emerald"
+                                          className={styles.recentPlayBtn}
+                                          aria-label={`Start ${formatRecentDuration(recent.durationMs)} timer`}
+                                          onClick={() =>
+                                            handleStartTimer({
+                                              durationMs: recent.durationMs,
+                                              label: recent.label,
+                                              soundId: recent.soundId,
+                                            })
+                                          }
                                         >
-                                          <path d="M7.5 4.8L19.2 12L7.5 19.2V4.8Z" />
-                                        </svg>
-                                      </motion.button>
+                                          <svg
+                                            width="16"
+                                            height="16"
+                                            viewBox="0 0 24 24"
+                                            fill="currentColor"
+                                          >
+                                            <path d="M7.5 4.8L19.2 12L7.5 19.2V4.8Z" />
+                                          </svg>
+                                        </WebGLGlassButton>
+                                      </motion.div>
                                     ) : null}
                                   </AnimatePresence>
                                 </div>

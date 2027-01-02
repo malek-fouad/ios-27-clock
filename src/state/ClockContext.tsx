@@ -2,7 +2,18 @@ import { useEffect, useMemo, useReducer, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { audioEngine } from '../audio/audioEngine';
 import { loadRingtoneManifest } from '../audio/ringtoneCatalog';
-import { evaluateDueAlarmsAndSnoozes } from '../features/alarms/alarmMath';
+import {
+  SLEEP_WAKE_ALARM_ID,
+  evaluateDueAlarmsAndSnoozes,
+  getNextAlarmFireDate,
+} from '../features/alarms/alarmMath';
+import {
+  clearDesktopRingingTopmost,
+  listenDesktopTriggerDue,
+  syncDesktopSchedule,
+  wakeDesktopForRinging,
+  type DesktopScheduledTrigger,
+} from '../platform/desktopBridge';
 import { reconcileStopwatchOnHydrate } from '../features/stopwatch/stopwatchMath';
 import {
   buildTimerRingingAlert,
@@ -96,6 +107,9 @@ export function ClockProvider({ children }: ClockProviderProps) {
   });
 
   const latestPersistedRef = useRef(state.persisted);
+  const checkTimersRef = useRef<() => void>(() => undefined);
+  const checkAlarmsRef = useRef<() => void>(() => undefined);
+  const wasRingingRef = useRef(false);
 
   useEffect(() => {
     latestPersistedRef.current = state.persisted;
@@ -153,6 +167,7 @@ export function ClockProvider({ children }: ClockProviderProps) {
       timeoutId = globalThis.setTimeout(checkExpiries, delay);
     };
 
+    checkTimersRef.current = checkExpiries;
     checkExpiries();
 
     const onVisibilityChange = () => {
@@ -164,6 +179,7 @@ export function ClockProvider({ children }: ClockProviderProps) {
 
     document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
+      checkTimersRef.current = () => undefined;
       if (timeoutId !== undefined) globalThis.clearTimeout(timeoutId);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
@@ -224,6 +240,7 @@ export function ClockProvider({ children }: ClockProviderProps) {
       timeoutId = globalThis.setTimeout(checkAlarms, nextDelay);
     };
 
+    checkAlarmsRef.current = checkAlarms;
     checkAlarms();
 
     const onVisibilityChange = () => {
@@ -235,16 +252,117 @@ export function ClockProvider({ children }: ClockProviderProps) {
 
     document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
+      checkAlarmsRef.current = () => undefined;
       if (timeoutId !== undefined) globalThis.clearTimeout(timeoutId);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [alarms, sleepSchedule, activeSnoozes, use24Hour]);
 
-  // Drive audio engine from front of ringingQueue
+  // Keep native Tauri background scheduler synced with upcoming alarm/snooze/timer fire times
+  useEffect(() => {
+    const nowDate = new Date();
+    const nowWall = nowDate.getTime();
+    const nowPerf = typeof performance !== 'undefined' ? performance.now() : 0;
+    const triggers: DesktopScheduledTrigger[] = [];
+
+    if (sleepSchedule.enabled) {
+      triggers.push({
+        id: `sleep-wake:${SLEEP_WAKE_ALARM_ID}`,
+        kind: 'sleep-wake',
+        label: 'Wake Up',
+        fireAtMs: getNextAlarmFireDate(
+          {
+            hour: sleepSchedule.wakeHour,
+            minute: sleepSchedule.wakeMinute,
+            repeatDays: sleepSchedule.repeatDays,
+          },
+          nowDate,
+        ).getTime(),
+      });
+    }
+
+    for (const alarm of alarms) {
+      if (!alarm.enabled) continue;
+      triggers.push({
+        id: `alarm:${alarm.id}`,
+        kind: 'alarm',
+        label: alarm.label.trim() || 'Alarm',
+        fireAtMs: getNextAlarmFireDate(alarm, nowDate).getTime(),
+      });
+    }
+
+    for (const snooze of activeSnoozes) {
+      const isSleepWake = snooze.alarmId === SLEEP_WAKE_ALARM_ID;
+      const backingAlarm = isSleepWake
+        ? null
+        : alarms.find((a) => a.id === snooze.alarmId);
+      if (!isSleepWake && (!backingAlarm || !backingAlarm.enabled)) continue;
+      if (isSleepWake && !sleepSchedule.enabled) continue;
+      triggers.push({
+        id: `snooze:${snooze.alarmId}`,
+        kind: isSleepWake ? 'sleep-wake' : 'alarm',
+        label: isSleepWake
+          ? 'Wake Up (Snooze)'
+          : `${backingAlarm?.label.trim() || 'Alarm'} (Snooze)`,
+        fireAtMs: Math.round(snooze.targetWallMs),
+      });
+    }
+
+    for (const timer of state.persisted.timers) {
+      if (timer.status !== 'running') continue;
+      const remaining = getTimerRemainingMs(timer, nowPerf, nowWall);
+      triggers.push({
+        id: `timer:${timer.id}`,
+        kind: 'timer',
+        label: timer.label.trim() || 'Timer',
+        fireAtMs: Math.round(nowWall + remaining),
+      });
+    }
+
+    void syncDesktopSchedule(triggers);
+  }, [alarms, sleepSchedule, activeSnoozes, state.persisted.timers]);
+
+  // Listen for native Rust background wake events
+  useEffect(() => {
+    let disposed = false;
+    let unlisten: (() => void) | undefined;
+
+    void listenDesktopTriggerDue(() => {
+      checkTimersRef.current();
+      checkAlarmsRef.current();
+    }).then((fn) => {
+      if (disposed) {
+        fn();
+      } else {
+        unlisten = fn;
+      }
+    });
+
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
+  }, []);
+
+  // Drive audio engine & desktop wake/topmost state from front of ringingQueue
   const activeAlert = state.runtime.ringingQueue[0] ?? null;
   const activeAlertId = activeAlert?.id ?? null;
+  const activeAlertKind = activeAlert?.kind ?? null;
+  const activeAlertLabel = activeAlert?.label ?? null;
   const activeAlertSoundId = activeAlert?.soundId ?? null;
   const activeAlertSilent = activeAlert?.silentCompletion ?? false;
+
+  useEffect(() => {
+    if (activeAlertId && activeAlertKind) {
+      wasRingingRef.current = true;
+      const title = activeAlertKind === 'timer' ? 'Timer Done' : 'Alarm';
+      const body = activeAlertLabel?.trim() || title;
+      void wakeDesktopForRinging(title, body);
+    } else if (wasRingingRef.current) {
+      wasRingingRef.current = false;
+      void clearDesktopRingingTopmost();
+    }
+  }, [activeAlertId, activeAlertKind, activeAlertLabel]);
 
   useEffect(() => {
     if (!activeAlertId || !activeAlertSoundId) {

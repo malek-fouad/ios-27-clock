@@ -275,10 +275,20 @@ export function clockReducer(
         soundId: action.soundId,
         createdAtWallMs: action.nowWall,
       };
+      const savedDurationSec = Math.max(
+        1,
+        Math.min(86399, Math.round(action.durationMs / 1000)),
+      );
       return {
         ...state,
         persisted: {
           ...state.persisted,
+          settings: {
+            ...state.persisted.settings,
+            lastTimerDurationSec: savedDurationSec,
+            lastTimerSoundId:
+              action.soundId || state.persisted.settings.lastTimerSoundId,
+          },
           timers: [newTimer, ...state.persisted.timers],
           recentTimers: upsertRecentTimer(
             state.persisted.recentTimers,

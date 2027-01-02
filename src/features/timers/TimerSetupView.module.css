@@ -20,9 +20,32 @@
   height: 36px;
   transform: translateY(-50%);
   border-radius: 999px;
-  background: rgba(118, 118, 128, 0.24);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(118, 118, 128, 0.22);
   pointer-events: none;
+}
+
+.unifiedBand::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.09) 28%,
+    rgba(255, 255, 255, 0.05) 54%,
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
 }
 
 .controls {
@@ -45,14 +68,10 @@
 }
 
 .btnCancel {
-  background: rgba(44, 44, 48, 0.72);
-  border-color: rgba(255, 255, 255, 0.14);
   color: var(--label-primary);
 }
 
 .btnStart {
-  background: rgba(18, 62, 29, 0.76);
-  border-color: rgba(48, 209, 88, 0.3);
   color: var(--accent-green);
 }
 
@@ -175,11 +194,10 @@
 }
 
 .recentPlayBtn {
+  position: relative;
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: rgba(18, 62, 29, 0.78);
-  border: 1px solid rgba(48, 209, 88, 0.3);
   color: var(--accent-green);
   display: inline-flex;
   align-items: center;

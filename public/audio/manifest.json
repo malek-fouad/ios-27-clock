@@ -59,11 +59,10 @@
       "hasAudioFile": true
     },
     {
-      "id": "little-bird",
-      "name": "Little Bird",
+      "id": "radial",
+      "name": "Radial",
       "group": "modern",
-      "featured": true,
-      "file": "/audio/little-bird.mp3",
+      "file": "/audio/radial.mp3",
       "hasAudioFile": true
     },
     {
@@ -137,6 +136,14 @@
       "hasAudioFile": true
     },
     {
+      "id": "little-bird",
+      "name": "Little Bird",
+      "group": "modern",
+      "featured": true,
+      "file": "/audio/little-bird.mp3",
+      "hasAudioFile": true
+    },
+    {
       "id": "mercury",
       "name": "Mercury",
       "group": "modern",
@@ -155,13 +162,6 @@
       "name": "Quad",
       "group": "modern",
       "file": "/audio/quad.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "radial",
-      "name": "Radial",
-      "group": "modern",
-      "file": "/audio/radial.mp3",
       "hasAudioFile": true
     },
     {
@@ -235,10 +235,10 @@
       "hasAudioFile": true
     },
     {
-      "id": "radar",
-      "name": "Radar",
+      "id": "alarm",
+      "name": "Alarm",
       "group": "classic",
-      "file": "/audio/radar.mp3",
+      "file": "/audio/alarm.mp3",
       "hasAudioFile": true
     },
     {
@@ -249,6 +249,20 @@
       "hasAudioFile": true
     },
     {
+      "id": "ascending",
+      "name": "Ascending",
+      "group": "classic",
+      "file": "/audio/ascending.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "bark",
+      "name": "Bark",
+      "group": "classic",
+      "file": "/audio/bark.mp3",
+      "hasAudioFile": true
+    },
+    {
       "id": "beacon",
       "name": "Beacon",
       "group": "classic",
@@ -256,10 +270,38 @@
       "hasAudioFile": true
     },
     {
+      "id": "bell-tower",
+      "name": "Bell Tower",
+      "group": "classic",
+      "file": "/audio/bell-tower.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "blues",
+      "name": "Blues",
+      "group": "classic",
+      "file": "/audio/blues.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "boing",
+      "name": "Boing",
+      "group": "classic",
+      "file": "/audio/boing.mp3",
+      "hasAudioFile": true
+    },
+    {
       "id": "bulletin",
       "name": "Bulletin",
       "group": "classic",
       "file": "/audio/bulletin.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "by-the-seaside",
+      "name": "By The Seaside",
+      "group": "classic",
+      "file": "/audio/by-the-seaside.mp3",
       "hasAudioFile": true
     },
     {
@@ -291,185 +333,17 @@
       "hasAudioFile": true
     },
     {
-      "id": "crystals",
-      "name": "Crystals",
-      "group": "classic",
-      "file": "/audio/crystals.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "hillside",
-      "name": "Hillside",
-      "group": "classic",
-      "file": "/audio/hillside.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "illuminate",
-      "name": "Illuminate",
-      "group": "classic",
-      "file": "/audio/illuminate.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "marimba",
-      "name": "Marimba",
-      "group": "classic",
-      "file": "/audio/marimba.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "night-owl",
-      "name": "Night Owl",
-      "group": "classic",
-      "file": "/audio/night-owl.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "opening",
-      "name": "Opening",
-      "group": "classic",
-      "file": "/audio/opening.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "playtime",
-      "name": "Playtime",
-      "group": "classic",
-      "file": "/audio/playtime.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "presto",
-      "name": "Presto",
-      "group": "classic",
-      "file": "/audio/presto.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "ripples",
-      "name": "Ripples",
-      "group": "classic",
-      "file": "/audio/ripples.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "sencha",
-      "name": "Sencha",
-      "group": "classic",
-      "file": "/audio/sencha.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "signal",
-      "name": "Signal",
-      "group": "classic",
-      "file": "/audio/signal.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "silk",
-      "name": "Silk",
-      "group": "classic",
-      "file": "/audio/silk.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "slow-rise",
-      "name": "Slow Rise",
-      "group": "classic",
-      "file": "/audio/slow-rise.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "stargaze",
-      "name": "Stargaze",
-      "group": "classic",
-      "file": "/audio/stargaze.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "summit",
-      "name": "Summit",
-      "group": "classic",
-      "file": "/audio/summit.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "twinkle",
-      "name": "Twinkle",
-      "group": "classic",
-      "file": "/audio/twinkle.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "uplift",
-      "name": "Uplift",
-      "group": "classic",
-      "file": "/audio/uplift.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "waves",
-      "name": "Waves",
-      "group": "classic",
-      "file": "/audio/waves.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "alarm",
-      "name": "Alarm",
-      "group": "classic",
-      "file": "/audio/alarm.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "ascending",
-      "name": "Ascending",
-      "group": "classic",
-      "file": "/audio/ascending.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "bark",
-      "name": "Bark",
-      "group": "classic",
-      "file": "/audio/bark.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "bell-tower",
-      "name": "Bell Tower",
-      "group": "classic",
-      "file": "/audio/bell-tower.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "blues",
-      "name": "Blues",
-      "group": "classic",
-      "file": "/audio/blues.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "boing",
-      "name": "Boing",
-      "group": "classic",
-      "file": "/audio/boing.mp3",
-      "hasAudioFile": true
-    },
-    {
-      "id": "by-the-seaside",
-      "name": "By The Seaside",
-      "group": "classic",
-      "file": "/audio/by-the-seaside.mp3",
-      "hasAudioFile": true
-    },
-    {
       "id": "crickets",
       "name": "Crickets",
       "group": "classic",
       "file": "/audio/crickets.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "crystals",
+      "name": "Crystals",
+      "group": "classic",
+      "file": "/audio/crystals.mp3",
       "hasAudioFile": true
     },
     {
@@ -501,10 +375,38 @@
       "hasAudioFile": true
     },
     {
+      "id": "hillside",
+      "name": "Hillside",
+      "group": "classic",
+      "file": "/audio/hillside.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "illuminate",
+      "name": "Illuminate",
+      "group": "classic",
+      "file": "/audio/illuminate.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "marimba",
+      "name": "Marimba",
+      "group": "classic",
+      "file": "/audio/marimba.mp3",
+      "hasAudioFile": true
+    },
+    {
       "id": "motorcycle",
       "name": "Motorcycle",
       "group": "classic",
       "file": "/audio/motorcycle.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "night-owl",
+      "name": "Night Owl",
+      "group": "classic",
+      "file": "/audio/night-owl.mp3",
       "hasAudioFile": true
     },
     {
@@ -522,6 +424,13 @@
       "hasAudioFile": true
     },
     {
+      "id": "opening",
+      "name": "Opening",
+      "group": "classic",
+      "file": "/audio/opening.mp3",
+      "hasAudioFile": true
+    },
+    {
       "id": "piano-riff",
       "name": "Piano Riff",
       "group": "classic",
@@ -536,10 +445,38 @@
       "hasAudioFile": true
     },
     {
+      "id": "playtime",
+      "name": "Playtime",
+      "group": "classic",
+      "file": "/audio/playtime.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "presto",
+      "name": "Presto",
+      "group": "classic",
+      "file": "/audio/presto.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "radar",
+      "name": "Radar",
+      "group": "classic",
+      "file": "/audio/radar.mp3",
+      "hasAudioFile": true
+    },
+    {
       "id": "radiate",
       "name": "Radiate",
       "group": "classic",
       "file": "/audio/radiate.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "ripples",
+      "name": "Ripples",
+      "group": "classic",
+      "file": "/audio/ripples.mp3",
       "hasAudioFile": true
     },
     {
@@ -551,9 +488,37 @@
     },
     {
       "id": "sci-fi",
-      "name": "Sci Fi",
+      "name": "Sci-Fi",
       "group": "classic",
       "file": "/audio/sci-fi.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "sencha",
+      "name": "Sencha",
+      "group": "classic",
+      "file": "/audio/sencha.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "signal",
+      "name": "Signal",
+      "group": "classic",
+      "file": "/audio/signal.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "silk",
+      "name": "Silk",
+      "group": "classic",
+      "file": "/audio/silk.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "slow-rise",
+      "name": "Slow Rise",
+      "group": "classic",
+      "file": "/audio/slow-rise.mp3",
       "hasAudioFile": true
     },
     {
@@ -564,10 +529,24 @@
       "hasAudioFile": true
     },
     {
+      "id": "stargaze",
+      "name": "Stargaze",
+      "group": "classic",
+      "file": "/audio/stargaze.mp3",
+      "hasAudioFile": true
+    },
+    {
       "id": "strum",
       "name": "Strum",
       "group": "classic",
       "file": "/audio/strum.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "summit",
+      "name": "Summit",
+      "group": "classic",
+      "file": "/audio/summit.mp3",
       "hasAudioFile": true
     },
     {
@@ -589,6 +568,27 @@
       "name": "Trill",
       "group": "classic",
       "file": "/audio/trill.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "twinkle",
+      "name": "Twinkle",
+      "group": "classic",
+      "file": "/audio/twinkle.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "uplift",
+      "name": "Uplift",
+      "group": "classic",
+      "file": "/audio/uplift.mp3",
+      "hasAudioFile": true
+    },
+    {
+      "id": "waves",
+      "name": "Waves",
+      "group": "classic",
+      "file": "/audio/waves.mp3",
       "hasAudioFile": true
     },
     {

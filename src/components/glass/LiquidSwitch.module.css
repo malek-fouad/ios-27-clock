@@ -71,10 +71,10 @@
   pointer-events: none;
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.75) 0%,
-    rgba(255, 255, 255, 0.18) 34%,
-    rgba(255, 255, 255, 0.05) 54%,
-    rgba(255, 255, 255, 0.48) 100%
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(255, 255, 255, 0.14) 30%,
+    rgba(255, 255, 255, 0.06) 52%,
+    rgba(255, 255, 255, 0.34) 100%
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,

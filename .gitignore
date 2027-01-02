@@ -36,3 +36,7 @@ public/fonts/*.woff2
 # Local tool caches & copyrighted reference screenshots
 .tokenade/
 references/screenshots/
+
+# Tauri build artifacts & generated capability schemas
+src-tauri/target/
+src-tauri/gen/schemas/

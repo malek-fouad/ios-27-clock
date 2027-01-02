@@ -219,6 +219,7 @@ export function WorldClockTab({ onOpenSettings }: WorldClockTabProps) {
             onClick={() => {
               setSwipedRowId(null);
               setEditMode((prev) => !prev);
+              notifyMainSceneChanged();
             }}
           >
             {editMode ? 'Done' : 'Edit'}
@@ -306,7 +307,10 @@ export function WorldClockTab({ onOpenSettings }: WorldClockTabProps) {
                               : undefined
                           }
                         >
-                          <AnimatePresence initial={false}>
+                          <AnimatePresence
+                            initial={false}
+                            onExitComplete={notifyMainSceneChanged}
+                          >
                             {editMode ? (
                               <motion.div
                                 key="del"

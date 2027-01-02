@@ -12,6 +12,8 @@ import {
   DEFAULT_RINGTONE_CATALOG,
   SOUND_ID_NONE,
   SOUND_ID_STOP_PLAYING,
+  getOrderedClassicRingtones,
+  getOrderedPrimaryRingtones,
   loadRingtoneManifest,
   type RingtoneEntry,
 } from '../../audio/ringtoneCatalog';
@@ -110,20 +112,16 @@ export function SoundPickerSheet({
     };
   }, [open]);
 
-  const radialTone = useMemo(
-    () => catalog.find((t) => t.id === 'radial'),
+  const primaryItems = useMemo(
+    () => getOrderedPrimaryRingtones(catalog),
     [catalog],
   );
   const reflectionTones = useMemo(
     () => catalog.filter((t) => t.group === 'reflection'),
     [catalog],
   );
-  const modernTones = useMemo(
-    () => catalog.filter((t) => t.group === 'modern' && t.id !== 'radial'),
-    [catalog],
-  );
   const classicTones = useMemo(
-    () => catalog.filter((t) => t.group === 'classic'),
+    () => getOrderedClassicRingtones(catalog),
     [catalog],
   );
 
@@ -357,67 +355,66 @@ export function SoundPickerSheet({
         <div className={styles.section}>
           <h3 className={styles.sectionLabel}>Ringtones</h3>
           <div className={styles.group}>
-            {radialTone ? (
-              <button
-                type="button"
-                className={`${styles.row} ${activeSoundId === radialTone.id ? styles.rowSelected : ''}`}
-                onClick={() => handleChoose(radialTone.id)}
-              >
-                <span className={styles.checkSlot} aria-hidden="true">
-                  {activeSoundId === radialTone.id ? <OrangeCheck /> : null}
-                </span>
-                <span className={styles.rowLabel}>Radial (Default)</span>
-              </button>
-            ) : null}
-
-            <button
-              type="button"
-              className={styles.row}
-              aria-expanded={reflectionOpen}
-              onClick={() => setReflectionOpen((prev) => !prev)}
-            >
-              <span className={styles.checkSlot} aria-hidden="true">
-                {!reflectionOpen && selectedReflection ? <OrangeCheck /> : null}
-              </span>
-              <span className={styles.rowLabel}>Reflection</span>
-              {selectedReflection?.variantLabel &&
-              selectedReflection.variantLabel !== 'Default' ? (
-                <span className={styles.rowMeta}>
-                  {selectedReflection.variantLabel}
-                </span>
-              ) : null}
-              <span
-                className={`${styles.chevron} ${reflectionOpen ? styles.chevronDownOpen : ''}`}
-                aria-hidden="true"
-              >
-                <ChevronDown />
-              </span>
-            </button>
-
-            {reflectionOpen
-              ? reflectionTones.map((tone) => {
-                  const selected = activeSoundId === tone.id;
-                  const subLabel =
-                    tone.id === 'reflection-default'
-                      ? 'Original'
-                      : (tone.variantLabel ?? tone.name);
-                  return (
+            {primaryItems.map((item) => {
+              if (item.kind === 'reflection-group') {
+                return (
+                  <div key="reflection-group" className={styles.rowDivider}>
                     <button
-                      key={tone.id}
                       type="button"
-                      className={`${styles.row} ${styles.subRow} ${selected ? styles.rowSelected : ''}`}
-                      onClick={() => handleChoose(tone.id)}
+                      className={styles.row}
+                      aria-expanded={reflectionOpen}
+                      onClick={() => setReflectionOpen((prev) => !prev)}
                     >
                       <span className={styles.checkSlot} aria-hidden="true">
-                        {selected ? <OrangeCheck /> : null}
+                        {!reflectionOpen && selectedReflection ? (
+                          <OrangeCheck />
+                        ) : null}
                       </span>
-                      <span className={styles.rowLabel}>{subLabel}</span>
+                      <span className={styles.rowLabel}>Reflection</span>
+                      {selectedReflection?.variantLabel &&
+                      selectedReflection.variantLabel !== 'Default' ? (
+                        <span className={styles.rowMeta}>
+                          {selectedReflection.variantLabel}
+                        </span>
+                      ) : null}
+                      <span
+                        className={`${styles.chevron} ${reflectionOpen ? styles.chevronDownOpen : ''}`}
+                        aria-hidden="true"
+                      >
+                        <ChevronDown />
+                      </span>
                     </button>
-                  );
-                })
-              : null}
 
-            {modernTones.map((tone) => {
+                    {reflectionOpen
+                      ? item.entries.map((tone) => {
+                          const selected = activeSoundId === tone.id;
+                          const subLabel =
+                            tone.id === 'reflection-default'
+                              ? 'Original'
+                              : (tone.variantLabel ?? tone.name);
+                          return (
+                            <button
+                              key={tone.id}
+                              type="button"
+                              className={`${styles.row} ${styles.subRow} ${styles.rowDivider} ${selected ? styles.rowSelected : ''}`}
+                              onClick={() => handleChoose(tone.id)}
+                            >
+                              <span
+                                className={styles.checkSlot}
+                                aria-hidden="true"
+                              >
+                                {selected ? <OrangeCheck /> : null}
+                              </span>
+                              <span className={styles.rowLabel}>{subLabel}</span>
+                            </button>
+                          );
+                        })
+                      : null}
+                  </div>
+                );
+              }
+
+              const { entry: tone, displayLabel } = item;
               const selected = activeSoundId === tone.id;
               return (
                 <button
@@ -429,7 +426,7 @@ export function SoundPickerSheet({
                   <span className={styles.checkSlot} aria-hidden="true">
                     {selected ? <OrangeCheck /> : null}
                   </span>
-                  <span className={styles.rowLabel}>{tone.name}</span>
+                  <span className={styles.rowLabel}>{displayLabel}</span>
                   {tone.featured ? (
                     <span className={styles.badgeNew}>iOS 26</span>
                   ) : null}
@@ -484,7 +481,7 @@ export function SoundPickerSheet({
           <GlassPill
             variant="pill"
             className={styles.backPill}
-            ariaLabel="Back"
+            ariaLabel={presentation === 'push' ? 'Sound' : 'Back'}
             onClick={handleCloseClassic}
           >
             <svg width="10" height="16" viewBox="0 0 10 16" fill="none">
@@ -496,7 +493,7 @@ export function SoundPickerSheet({
                 strokeLinejoin="round"
               />
             </svg>
-            <span>Back</span>
+            <span>{presentation === 'push' ? 'Sound' : 'Back'}</span>
           </GlassPill>
         }
         rightAction={confirmAction}

@@ -5,6 +5,42 @@ import {
   invalidateFontEmbedCache,
 } from '@ybouane/liquidglass';
 import type { GlassConfig } from '@ybouane/liquidglass';
+import { getElementRenderScale } from './scaleUtils';
+
+interface ScalableLiquidGlassInternals {
+  _getPixelRect?: (
+    rect: DOMRect,
+    rootRect: DOMRect,
+    dpr: number,
+    pad?: number,
+  ) => { x: number; y: number; w: number; h: number };
+  _handleResize?: () => void;
+  _getSortedChildren?: () => HTMLElement[];
+  _sortedChildren?: HTMLElement[];
+  _composeSceneForGlass?: (
+    currentGlass: HTMLElement,
+    sampleRect: { x: number; y: number; w: number; h: number },
+    rootRect: DOMRect,
+    dpr: number,
+  ) => void;
+  _drawPriorGlassToScene?: (
+    child: HTMLElement,
+    sampleRect: { x: number; y: number; w: number; h: number },
+    rootRect: DOMRect,
+    dpr: number,
+  ) => void;
+  _sceneCtx?: CanvasRenderingContext2D;
+  _updateGlassCanvasSize?: (el: HTMLElement) => void;
+  _setupButtonListeners?: (el: HTMLElement) => void;
+  _glassSubtreeObserver?: MutationObserver | null;
+  _glassCache?: Map<HTMLElement, unknown>;
+  _glassContentImages?: Map<HTMLElement, HTMLCanvasElement>;
+  _glassLastSize?: Map<HTMLElement, unknown>;
+  _glassDirty?: Set<HTMLElement>;
+  _glassContentDirty?: Set<HTMLElement>;
+  _buttonStates?: Map<HTMLElement, unknown>;
+  _buttonListeners?: Map<HTMLElement, Array<() => void>>;
+}
 
 const SCROLL_CACHE_MAX_HEIGHT = 3600;
 const GLASS_OPACITY_MIN = 0.15;
@@ -80,8 +116,11 @@ export function paintVisibleRowsToCanvas(
   existing?: HTMLCanvasElement,
 ): HTMLCanvasElement {
   const targetRect = targetEl.getBoundingClientRect();
-  const w = Math.max(1, Math.round(targetRect.width * dpr));
-  const h = Math.max(1, Math.round(targetRect.height * dpr));
+  const scale = getElementRenderScale(targetEl);
+  const cssW = Math.max(1, targetEl.offsetWidth || Math.round(targetRect.width / scale));
+  const cssH = Math.max(1, targetEl.offsetHeight || Math.round(targetRect.height / scale));
+  const w = Math.max(1, Math.round(cssW * dpr));
+  const h = Math.max(1, Math.round(cssH * dpr));
   const canvas = existing ?? document.createElement('canvas');
   if (canvas.width !== w) canvas.width = w;
   if (canvas.height !== h) canvas.height = h;
@@ -90,7 +129,7 @@ export function paintVisibleRowsToCanvas(
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = bgColor;
-  ctx.fillRect(0, 0, targetRect.width, targetRect.height);
+  ctx.fillRect(0, 0, cssW, cssH);
 
   const rows = scrollEl.querySelectorAll<HTMLElement>(
     'button, [data-glass-row="true"], h1, h2, h3',
@@ -104,20 +143,22 @@ export function paintVisibleRowsToCanvas(
     if (r.height <= 0 || r.width <= 0) continue;
     if (r.bottom < viewTop || r.top > viewBottom) continue;
 
-    const x = r.left - viewLeft;
-    const y = r.top - viewTop;
+    const x = (r.left - viewLeft) / scale;
+    const y = (r.top - viewTop) / scale;
+    const rw = r.width / scale;
+    const rh = r.height / scale;
     const cs = window.getComputedStyle(row);
 
     const borderBottomW = parseFloat(cs.borderBottomWidth) || 0;
     if (borderBottomW > 0) {
       ctx.fillStyle = cs.borderBottomColor || 'rgba(84,84,88,0.48)';
-      ctx.fillRect(x, y + r.height - borderBottomW, r.width, borderBottomW);
+      ctx.fillRect(x, y + rh - borderBottomW, rw, borderBottomW);
     }
 
     const bg = cs.backgroundColor;
     if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
       ctx.fillStyle = bg;
-      ctx.fillRect(x, y, r.width, r.height);
+      ctx.fillRect(x, y, rw, rh);
     }
 
     const text = row.textContent?.trim();
@@ -126,7 +167,7 @@ export function paintVisibleRowsToCanvas(
       ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
       ctx.fillStyle = cs.color || '#ffffff';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, x + padL, y + r.height / 2, Math.max(0, r.width - padL - 8));
+      ctx.fillText(text, x + padL, y + rh / 2, Math.max(0, rw - padL - 8));
     }
   }
 
@@ -186,9 +227,123 @@ export interface UseLiquidGlassOptions {
 
 export interface UseLiquidGlassResult {
   isActive: boolean;
+  registerGlass: (el: HTMLElement) => () => void;
   markChanged: (element?: HTMLElement | null) => void;
   refreshContent: (targetEl: HTMLElement | null, bgColor: string) => void;
   syncScroll: (targetEl: HTMLElement | null, bgColor: string) => void;
+}
+
+function collectCaptureIgnoreNodes(container: HTMLElement): HTMLElement[] {
+  const ignored = new Set<HTMLElement>();
+  for (const el of container.querySelectorAll<HTMLElement>(
+    '[data-webgl-glass="true"][data-glass-layer="overlay"]',
+  )) {
+    ignored.add(el);
+  }
+  for (const canvas of container.querySelectorAll<HTMLElement>(
+    '[data-webgl-glass="true"] > canvas',
+  )) {
+    ignored.add(canvas);
+  }
+  for (const el of container.querySelectorAll<HTMLElement>('*')) {
+    if (ignored.has(el)) continue;
+    const cs = window.getComputedStyle(el);
+    if (
+      cs.display === 'none' ||
+      cs.visibility === 'hidden' ||
+      parseFloat(cs.opacity) === 0
+    ) {
+      ignored.add(el);
+    }
+  }
+  return Array.from(ignored);
+}
+
+function attachDynamicGlass(
+  inst: LiquidGlass,
+  root: HTMLElement,
+  el: HTMLElement,
+): void {
+  if (!el.isConnected || !root.contains(el) || inst.glassSet.has(el)) {
+    return;
+  }
+  if (el.offsetWidth <= 0 || el.offsetHeight <= 0) {
+    return;
+  }
+
+  const internal = inst as unknown as ScalableLiquidGlassInternals;
+  inst.glassSet.add(el);
+
+  if (window.getComputedStyle(el).position === 'static') {
+    el.style.position = 'relative';
+  }
+  el.style.overflow = 'visible';
+
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText =
+    'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;';
+  el.insertBefore(canvas, el.firstChild);
+  inst.glassCanvases.set(el, canvas);
+  internal._updateGlassCanvasSize?.(el);
+
+  let isButton = Boolean(inst.defaults.button);
+  const configKey = el.dataset.config;
+  if (configKey) {
+    try {
+      const parsed = JSON.parse(configKey) as Partial<GlassConfig>;
+      if (parsed && typeof parsed.button === 'boolean') {
+        isButton = parsed.button;
+      }
+    } catch {
+      // ignore invalid config JSON
+    }
+  }
+  if (isButton) {
+    el.classList.add('liquid-glass-button');
+    internal._setupButtonListeners?.(el);
+  }
+
+  internal._glassSubtreeObserver?.observe(el, {
+    attributes: true,
+    attributeFilter: ['data-config'],
+  });
+
+  if (internal._getSortedChildren) {
+    internal._sortedChildren = internal._getSortedChildren();
+  }
+  inst.markChanged(el);
+}
+
+function detachDynamicGlass(inst: LiquidGlass, el: HTMLElement): void {
+  if (!inst.glassSet.has(el)) {
+    return;
+  }
+  const internal = inst as unknown as ScalableLiquidGlassInternals;
+  inst.glassSet.delete(el);
+
+  const canvas = inst.glassCanvases.get(el);
+  if (canvas) {
+    canvas.remove();
+    inst.glassCanvases.delete(el);
+  }
+
+  internal._glassCache?.delete(el);
+  internal._glassContentImages?.delete(el);
+  internal._glassLastSize?.delete(el);
+  internal._glassDirty?.delete(el);
+  internal._glassContentDirty?.delete(el);
+  internal._buttonStates?.delete(el);
+
+  const removers = internal._buttonListeners?.get(el);
+  if (removers) {
+    for (const remove of removers) remove();
+    internal._buttonListeners?.delete(el);
+  }
+
+  el.classList.remove('liquid-glass-button');
+  if (internal._getSortedChildren) {
+    internal._sortedChildren = internal._getSortedChildren();
+  }
 }
 
 export function useLiquidGlass({
@@ -204,6 +359,7 @@ export function useLiquidGlass({
   const [webglActive, setWebglActive] = useState(false);
 
   const instanceRef = useRef<LiquidGlass | null>(null);
+  const dynamicGlassSetRef = useRef<Set<HTMLElement>>(new Set());
   const scrollCachesRef = useRef<Map<HTMLElement, ScrollSliceCache>>(new Map());
   const tallCanvasesRef = useRef<Map<HTMLElement, HTMLCanvasElement>>(new Map());
   const captureTokenRef = useRef<Map<HTMLElement, number>>(new Map());
@@ -276,12 +432,140 @@ export function useLiquidGlass({
         });
 
         if (cancelled) {
+          const gl = inst.renderer?.gl;
           inst.destroy();
+          try {
+            if (gl && !gl.isContextLost()) {
+              gl.getExtension('WEBGL_lose_context')?.loseContext();
+            }
+          } catch {
+            // ignore
+          }
           return;
+        }
+
+        for (const canvas of inst.glassCanvases.values()) {
+          canvas.style.pointerEvents = 'none';
+        }
+
+        // Normalize WebGL pixel sampling & renderer dimensions when an ancestor uses transform: scale(s)
+        const internal = inst as unknown as ScalableLiquidGlassInternals;
+        internal._getPixelRect = (
+          rect: DOMRect,
+          rootRect: DOMRect,
+          dpr: number,
+          pad = 0,
+        ) => {
+          const s = getElementRenderScale(root);
+          return {
+            x: Math.round(((rect.left - rootRect.left) / s - pad) * dpr),
+            y: Math.round(((rect.top - rootRect.top) / s - pad) * dpr),
+            w: Math.round((rect.width / s + pad * 2) * dpr),
+            h: Math.round((rect.height / s + pad * 2) * dpr),
+          };
+        };
+
+        const origHandleResize = internal._handleResize?.bind(inst);
+        if (origHandleResize) {
+          internal._handleResize = () => {
+            origHandleResize();
+            const dpr = window.devicePixelRatio || 1;
+            const cssW = Math.max(1, root.offsetWidth);
+            const cssH = Math.max(1, root.offsetHeight);
+            inst.renderer.resize(Math.round(cssW * dpr), Math.round(cssH * dpr));
+          };
+          internal._handleResize();
+          inst.markChanged();
+        }
+
+        const origGetSortedChildren = internal._getSortedChildren?.bind(inst);
+        if (origGetSortedChildren) {
+          internal._getSortedChildren = () => {
+            const base = origGetSortedChildren();
+            const contentExtras: HTMLElement[] = [];
+            const overlayExtras: HTMLElement[] = [];
+            for (const el of dynamicGlassSetRef.current) {
+              if (
+                el.isConnected &&
+                root.contains(el) &&
+                el.offsetWidth > 0 &&
+                el.offsetHeight > 0 &&
+                !base.includes(el)
+              ) {
+                if (el.dataset.glassLayer === 'overlay') {
+                  overlayExtras.push(el);
+                } else {
+                  contentExtras.push(el);
+                }
+              }
+            }
+            const extras = [...contentExtras, ...overlayExtras];
+            if (extras.length === 0) return base;
+            const firstDirectGlassIdx = base.findIndex(
+              (child) => child.parentElement === root && inst.glassSet.has(child),
+            );
+            if (firstDirectGlassIdx >= 0) {
+              base.splice(firstDirectGlassIdx, 0, ...extras);
+            } else {
+              base.push(...extras);
+            }
+            return base;
+          };
+        }
+
+        const origCompose = internal._composeSceneForGlass?.bind(inst);
+        if (origCompose) {
+          internal._composeSceneForGlass = (
+            currentGlass,
+            sampleRect,
+            rootRect,
+            dpr,
+          ) => {
+            origCompose(currentGlass, sampleRect, rootRect, dpr);
+            if (
+              currentGlass.dataset.glassLayer === 'content' &&
+              internal._sceneCtx &&
+              internal._getPixelRect
+            ) {
+              const selfRect = internal._getPixelRect(
+                currentGlass.getBoundingClientRect(),
+                rootRect,
+                dpr,
+                0,
+              );
+              internal._sceneCtx.fillStyle = '#000000';
+              internal._sceneCtx.fillRect(
+                selfRect.x - sampleRect.x,
+                selfRect.y - sampleRect.y,
+                selfRect.w,
+                selfRect.h,
+              );
+            }
+          };
+        }
+
+        const origDrawPrior = internal._drawPriorGlassToScene?.bind(inst);
+        if (origDrawPrior) {
+          internal._drawPriorGlassToScene = (
+            child,
+            sampleRect,
+            rootRect,
+            dpr,
+          ) => {
+            if (child.dataset.glassLayer === 'content') {
+              return;
+            }
+            origDrawPrior(child, sampleRect, rootRect, dpr);
+          };
         }
 
         activeInstance = inst;
         instanceRef.current = inst;
+
+        for (const el of dynamicGlassSetRef.current) {
+          attachDynamicGlass(inst, root, el);
+        }
+
         setWebglActive(true);
       } catch {
         if (!cancelled) {
@@ -299,7 +583,15 @@ export function useLiquidGlass({
       tallCanvases.clear();
       captureTokens.clear();
       if (activeInstance) {
+        const gl = activeInstance.renderer?.gl;
         activeInstance.destroy();
+        try {
+          if (gl && !gl.isContextLost()) {
+            gl.getExtension('WEBGL_lose_context')?.loseContext();
+          }
+        } catch {
+          // ignore
+        }
         activeInstance = null;
       }
       if (instanceRef.current) {
@@ -309,6 +601,26 @@ export function useLiquidGlass({
   }, [enabled, reducedTransparency, rootRef, resetKey]);
 
   const isActive = enabled && !reducedTransparency && webglActive;
+
+  const registerGlass = useCallback(
+    (el: HTMLElement) => {
+      dynamicGlassSetRef.current.add(el);
+      const inst = instanceRef.current;
+      const root = rootRef.current;
+      if (inst && root) {
+        attachDynamicGlass(inst, root, el);
+      }
+
+      return () => {
+        dynamicGlassSetRef.current.delete(el);
+        const currentInst = instanceRef.current;
+        if (currentInst) {
+          detachDynamicGlass(currentInst, el);
+        }
+      };
+    },
+    [rootRef],
+  );
 
   const markChanged = useCallback((element?: HTMLElement | null) => {
     const inst = instanceRef.current;
@@ -385,9 +697,30 @@ export function useLiquidGlass({
       if (!scrollEl || !contentEl) {
         scrollCachesRef.current.delete(targetEl);
         tallCanvasesRef.current.delete(targetEl);
-        void inst.capture.captureElement(targetEl, true).then(() => {
-          inst.markChanged(targetEl);
-        });
+        const dpr = window.devicePixelRatio || 1;
+        const cssW = Math.max(1, targetEl.offsetWidth);
+        const cssH = Math.max(1, targetEl.offsetHeight);
+        const hideNodes = collectCaptureIgnoreNodes(targetEl);
+        const token = (captureTokenRef.current.get(targetEl) ?? 0) + 1;
+        captureTokenRef.current.set(targetEl, token);
+
+        void inst.capture
+          .captureToCanvas(targetEl, cssW, cssH, hideNodes)
+          .then((canvas) => {
+            if (
+              !canvas ||
+              captureTokenRef.current.get(targetEl) !== token ||
+              instanceRef.current !== inst
+            ) {
+              return;
+            }
+            inst.capture.cache.set(targetEl, {
+              canvas,
+              w: Math.round(cssW * dpr),
+              h: Math.round(cssH * dpr),
+            });
+            inst.markChanged(targetEl);
+          });
         inst.markChanged(targetEl);
         return;
       }
@@ -423,8 +756,10 @@ export function useLiquidGlass({
       const paddingTop = parseFloat(cs.paddingTop) || 0;
       const paddingLeft = parseFloat(cs.paddingLeft) || 0;
 
+      const hideNodes = collectCaptureIgnoreNodes(contentEl);
+
       void inst.capture
-        .captureToCanvas(contentEl, contentW, contentH)
+        .captureToCanvas(contentEl, contentW, contentH, hideNodes)
         .then((fullCanvas) => {
           if (
             !fullCanvas ||
@@ -455,5 +790,5 @@ export function useLiquidGlass({
     [],
   );
 
-  return { isActive, markChanged, refreshContent, syncScroll };
+  return { isActive, registerGlass, markChanged, refreshContent, syncScroll };
 }

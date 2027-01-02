@@ -48,8 +48,15 @@
 }
 
 .row + .row,
+.row + .rowDivider,
+.rowDivider + .row,
+.rowDivider + .rowDivider,
 .rowDivider {
   border-top: 1px solid var(--separator);
+}
+
+.rowDivider:first-child {
+  border-top: 0;
 }
 
 .rowSelected {

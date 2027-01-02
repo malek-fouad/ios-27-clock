@@ -65,8 +65,45 @@
   color: var(--label-primary);
 }
 
-.unit {
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--label-primary);
+.pairedLayout {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+}
+
+.drumColumn {
+  position: relative;
+  width: 34px;
+  height: 100%;
+  perspective: 600px;
+  flex-shrink: 0;
+}
+
+.itemRight {
+  justify-content: flex-end;
+  text-align: right;
+  font-size: 23px;
+}
+
+.staticUnit {
+  position: relative;
+  z-index: 2;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  font-family: var(--font-text);
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1;
+  padding-top: 2px;
+  color: #ffffff;
+  white-space: nowrap;
+  pointer-events: none;
+  flex-shrink: 0;
 }

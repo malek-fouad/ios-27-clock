@@ -10,6 +10,7 @@ import { TimersTab } from './features/timers/TimersTab';
 import { WorldClockTab } from './features/world-clock/WorldClockTab';
 import { ClockProvider } from './state/ClockContext';
 import { useClock } from './state/clockStore';
+import { useSmoothScroll } from './utils/useSmoothScroll';
 
 function ClockShell() {
   const { state, dispatch } = useClock();
@@ -24,6 +25,7 @@ function ClockShell() {
     stopwatch,
   } = state.persisted;
   const [settingsOpen, setSettingsOpen] = useState(false);
+  useSmoothScroll(settings.smoothScrolling);
 
   const sceneKey = useMemo(
     () =>
@@ -58,7 +60,9 @@ function ClockShell() {
   return (
     <DeviceFrame
       fullscreenDesktop={settings.fullscreenDesktop}
+      desktopViewportFit={settings.desktopViewportFit}
       use24Hour={settings.use24Hour}
+      showBatteryPercentage={settings.showBatteryPercentage}
       glassOpacity={settings.glassOpacity}
       sceneKey={sceneKey}
       activeTab={activeTab}

@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
+import {
+  getDesktopAlwaysOnTop,
+  getDesktopAutostart,
+  isTauri,
+  setDesktopAlwaysOnTop,
+  setDesktopAutostart,
+} from '../../platform/desktopBridge';
 import { useClock } from '../../state/clockStore';
 import { GlassPill } from '../glass/GlassPill';
 import { GlassSheet } from '../glass/GlassSheet';
+import { LiquidSlider } from '../glass/LiquidSlider';
 import { LiquidSwitch } from '../glass/LiquidSwitch';
 import { SlideToStop } from '../glass/SlideToStop';
 import styles from './SettingsSheet.module.css';
@@ -14,10 +22,44 @@ interface SettingsSheetProps {
 export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
   const { state, dispatch } = useClock();
   const { settings } = state.persisted;
+  const desktopApp = isTauri();
+  const [sheetSettled, setSheetSettled] = useState(false);
+  const [autostartEnabled, setAutostartEnabled] = useState(false);
+  const [alwaysOnTop, setAlwaysOnTop] = useState(false);
   const [previewHint, setPreviewHint] = useState<string | null>(null);
   const hintTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
+
+  useEffect(() => {
+    if (!open) return;
+    const timerId = globalThis.setTimeout(() => {
+      setSheetSettled(true);
+    }, 420);
+    return () => {
+      globalThis.clearTimeout(timerId);
+    };
+  }, [open]);
+
+  const handleSheetClose = () => {
+    setSheetSettled(false);
+    onClose();
+  };
+
+  useEffect(() => {
+    if (!desktopApp || !open) return;
+    let cancelled = false;
+    void Promise.all([getDesktopAutostart(), getDesktopAlwaysOnTop()]).then(
+      ([auto, top]) => {
+        if (cancelled) return;
+        setAutostartEnabled(auto);
+        setAlwaysOnTop(top);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [desktopApp, open]);
 
   useEffect(() => {
     return () => {
@@ -41,13 +83,14 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
   return (
     <GlassSheet
       open={open}
-      onClose={onClose}
+      onClose={handleSheetClose}
       title="Settings"
+      onEntered={() => setSheetSettled(true)}
       leftAction={
         <GlassPill
           variant="circle"
           ariaLabel="Close settings"
-          onClick={onClose}
+          onClick={handleSheetClose}
         >
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
             <path
@@ -63,7 +106,7 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
         <GlassPill
           variant="orange-circle"
           ariaLabel="Done"
-          onClick={onClose}
+          onClick={handleSheetClose}
         >
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
             <path
@@ -108,18 +151,16 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
                 {Math.round(settings.glassOpacity * 100)}%
               </span>
             </div>
-            <input
-              type="range"
+            <LiquidSlider
+              value={settings.glassOpacity}
               min={0.15}
               max={0.85}
               step={0.01}
-              value={settings.glassOpacity}
-              aria-label="Liquid Glass opacity"
-              className={styles.slider}
-              onChange={(e) =>
+              ariaLabel="Liquid Glass opacity"
+              onChange={(glassOpacity) =>
                 dispatch({
                   type: 'UPDATE_SETTINGS',
-                  patch: { glassOpacity: Number(e.target.value) },
+                  patch: { glassOpacity },
                 })
               }
             />
@@ -157,6 +198,8 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
             </span>
             <SlideToStop
               preferSingleTap={settings.preferSingleTapStop}
+              enableWebGL={open && sheetSettled}
+              glassOpacity={settings.glassOpacity}
               onStop={handleStopPreview}
             />
           </div>
@@ -173,18 +216,16 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
                 {Math.round(settings.alarmTimerVolume * 100)}%
               </span>
             </div>
-            <input
-              type="range"
+            <LiquidSlider
+              value={settings.alarmTimerVolume}
               min={0}
               max={1}
               step={0.01}
-              value={settings.alarmTimerVolume}
-              aria-label="Alarm and Timer volume"
-              className={styles.slider}
-              onChange={(e) =>
+              ariaLabel="Alarm and Timer volume"
+              onChange={(alarmTimerVolume) =>
                 dispatch({
                   type: 'UPDATE_SETTINGS',
-                  patch: { alarmTimerVolume: Number(e.target.value) },
+                  patch: { alarmTimerVolume },
                 })
               }
             />
@@ -195,14 +236,108 @@ export function SettingsSheet({ open, onClose }: SettingsSheetProps) {
         </div>
       </div>
 
-      <div className={`${styles.section} ${styles.desktopOnly}`}>
+      {desktopApp ? (
+        <div className={styles.section}>
+          <h3 className={styles.sectionLabel}>Desktop</h3>
+          <div className={styles.card}>
+            <div className={styles.row}>
+              <div className={styles.rowText}>
+                <span className={styles.rowTitle}>Launch at Windows Startup</span>
+                <span className={styles.rowSub}>
+                  Start silently in the system tray on sign-in
+                </span>
+              </div>
+              <LiquidSwitch
+                checked={autostartEnabled}
+                ariaLabel="Launch at Windows Startup"
+                onChange={(next) => {
+                  setAutostartEnabled(next);
+                  void setDesktopAutostart(next);
+                }}
+              />
+            </div>
+            <div className={styles.row}>
+              <div className={styles.rowText}>
+                <span className={styles.rowTitle}>Always on Top</span>
+                <span className={styles.rowSub}>
+                  Keep the Clock window above other desktop apps
+                </span>
+              </div>
+              <LiquidSwitch
+                checked={alwaysOnTop}
+                ariaLabel="Always on Top"
+                onChange={(next) => {
+                  setAlwaysOnTop(next);
+                  void setDesktopAlwaysOnTop(next);
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      <div className={styles.section}>
         <h3 className={styles.sectionLabel}>Display</h3>
         <div className={styles.card}>
           <div className={styles.row}>
             <div className={styles.rowText}>
+              <span className={styles.rowTitle}>Battery Percentage</span>
+              <span className={styles.rowSub}>
+                Show charge level inside the status bar battery
+              </span>
+            </div>
+            <LiquidSwitch
+              checked={settings.showBatteryPercentage}
+              ariaLabel="Battery Percentage"
+              onChange={(showBatteryPercentage) =>
+                dispatch({
+                  type: 'UPDATE_SETTINGS',
+                  patch: { showBatteryPercentage },
+                })
+              }
+            />
+          </div>
+          <div className={styles.row}>
+            <div className={styles.rowText}>
+              <span className={styles.rowTitle}>Smooth Scrolling</span>
+              <span className={styles.rowSub}>
+                Fluid momentum scrolling across lists and sheets
+              </span>
+            </div>
+            <LiquidSwitch
+              checked={settings.smoothScrolling}
+              ariaLabel="Smooth Scrolling"
+              onChange={(smoothScrolling) =>
+                dispatch({
+                  type: 'UPDATE_SETTINGS',
+                  patch: { smoothScrolling },
+                })
+              }
+            />
+          </div>
+          <div className={`${styles.row} ${styles.desktopOnly}`}>
+            <div className={styles.rowText}>
+              <span className={styles.rowTitle}>Scale to Fit Window</span>
+              <span className={styles.rowSub}>
+                Fit the iPhone frame inside shorter windows
+              </span>
+            </div>
+            <LiquidSwitch
+              checked={settings.desktopViewportFit === 'scale'}
+              ariaLabel="Scale to Fit Window"
+              onChange={(scaled) =>
+                dispatch({
+                  type: 'UPDATE_SETTINGS',
+                  patch: { desktopViewportFit: scaled ? 'scale' : 'scroll' },
+                })
+              }
+            />
+          </div>
+          <div className={`${styles.row} ${styles.desktopOnly}`}>
+            <div className={styles.rowText}>
               <span className={styles.rowTitle}>Fullscreen Viewport</span>
               <span className={styles.rowSub}>
-                Expand beyond the 393×852 iPhone preview frame
+                Fill the window without the iPhone frame
               </span>
             </div>
             <LiquidSwitch

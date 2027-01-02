@@ -1,6 +1,7 @@
-import { useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent, PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { KeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
 import glass from '../../styles/glass.module.css';
+import { getElementRenderScale } from './scaleUtils';
 import { computeDarkGlassConfig, useLiquidGlass } from './useLiquidGlass';
 import styles from './SlideToStop.module.css';
 
@@ -30,8 +31,15 @@ export function SlideToStop({
   const singleTapBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const draggingRef = useRef(false);
-  const startXRef = useRef(0);
+  const startClientXRef = useRef(0);
+  const startOffsetRef = useRef(0);
+  const scaleRef = useRef(1);
+  const offsetXRef = useRef(0);
   const maxOffsetRef = useRef(1);
+  const windowListenersRef = useRef<{
+    move: (e: PointerEvent) => void;
+    up: () => void;
+  } | null>(null);
   const [offsetX, setOffsetX] = useState(0);
   const [maxOffset, setMaxOffset] = useState(200);
   const [isDragging, setIsDragging] = useState(false);
@@ -48,9 +56,9 @@ export function SlideToStop({
           zRadius: 18,
           refraction: 0.42,
           chromAberration: 0.03,
-          edgeHighlight: 0.08,
-          specular: 0.12,
-          fresnel: 0.85,
+          edgeHighlight: 0.04,
+          specular: 0,
+          fresnel: 0.72,
           shadowOpacity: 0.35,
           shadowSpread: 10,
           tintStrength: 0.03,
@@ -61,22 +69,22 @@ export function SlideToStop({
 
   const knobConfig = useMemo(
     () =>
-      JSON.stringify({
-        bevelMode: 0,
-        cornerRadius: 32,
-        zRadius: 24,
-        refraction: 0.85,
-        blurAmount: 0.04,
-        chromAberration: 0.07,
-        edgeHighlight: 0.12,
-        specular: 0.2,
-        fresnel: 1.0,
-        shadowOpacity: 0.4,
-        shadowSpread: 12,
-        brightness: -0.06,
-        button: true,
-      }),
-    [],
+      JSON.stringify(
+        computeDarkGlassConfig(glassOpacity, {
+          bevelMode: 0,
+          cornerRadius: 32,
+          zRadius: 24,
+          refraction: 0.85,
+          chromAberration: 0.07,
+          edgeHighlight: 0.05,
+          specular: 0,
+          fresnel: 0.85,
+          shadowOpacity: 0.4,
+          shadowSpread: 12,
+          button: true,
+        }),
+      ),
+    [glassOpacity],
   );
 
   const singleConfig = useMemo(
@@ -88,9 +96,9 @@ export function SlideToStop({
           zRadius: 22,
           refraction: 0.72,
           chromAberration: 0.05,
-          edgeHighlight: 0.1,
-          specular: 0.16,
-          fresnel: 1.0,
+          edgeHighlight: 0.04,
+          specular: 0,
+          fresnel: 0.72,
           shadowOpacity: 0.35,
           shadowSpread: 12,
           button: true,
@@ -103,13 +111,35 @@ export function SlideToStop({
     enabled: enableWebGL && !preferSingleTap,
     rootRef: trackRef,
     glassRefs: slideGlassRefs,
+    resetKey: preferSingleTap ? 'single' : 'slide',
   });
 
   const singleGlass = useLiquidGlass({
     enabled: enableWebGL && preferSingleTap,
     rootRef: singleTapRootRef,
     glassRefs: singleGlassRefs,
+    resetKey: preferSingleTap ? 'single' : 'slide',
   });
+
+  useEffect(() => {
+    if (slideGlass.isActive) {
+      slideGlass.markChanged();
+    }
+    if (singleGlass.isActive) {
+      singleGlass.markChanged();
+    }
+  }, [glassOpacity, slideGlass, singleGlass]);
+
+  useEffect(() => {
+    return () => {
+      if (windowListenersRef.current) {
+        window.removeEventListener('pointermove', windowListenersRef.current.move);
+        window.removeEventListener('pointerup', windowListenersRef.current.up);
+        window.removeEventListener('pointercancel', windowListenersRef.current.up);
+        windowListenersRef.current = null;
+      }
+    };
+  }, []);
 
   if (preferSingleTap) {
     if (!enableWebGL) {
@@ -146,38 +176,78 @@ export function SlideToStop({
     return Math.max(1, width - KNOB_SIZE - KNOB_INSET * 2);
   };
 
-  const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
-    draggingRef.current = true;
-    setIsDragging(true);
-    startXRef.current = event.clientX - offsetX;
-    const measured = measureMaxOffset();
-    maxOffsetRef.current = measured;
-    setMaxOffset(measured);
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-
-  const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
-    if (!draggingRef.current) return;
-    const raw = event.clientX - startXRef.current;
-    const clamped = Math.min(maxOffsetRef.current, Math.max(0, raw));
-    setOffsetX(clamped);
-    if (slideGlass.isActive) {
-      slideGlass.markChanged(knobRef.current);
+  const detachWindowListeners = () => {
+    if (windowListenersRef.current) {
+      window.removeEventListener('pointermove', windowListenersRef.current.move);
+      window.removeEventListener('pointerup', windowListenersRef.current.up);
+      window.removeEventListener('pointercancel', windowListenersRef.current.up);
+      windowListenersRef.current = null;
     }
   };
 
-  const handlePointerEnd = () => {
+  const applyDragClientX = (clientX: number) => {
+    const raw =
+      startOffsetRef.current + (clientX - startClientXRef.current) / scaleRef.current;
+    const clamped = Math.min(maxOffsetRef.current, Math.max(0, raw));
+    offsetXRef.current = clamped;
+    setOffsetX(clamped);
+    if (slideGlass.isActive) {
+      slideGlass.markChanged();
+    }
+  };
+
+  const finishDrag = () => {
     if (!draggingRef.current) return;
     draggingRef.current = false;
+    detachWindowListeners();
     setIsDragging(false);
-    const ratio = offsetX / maxOffsetRef.current;
+    const ratio = offsetXRef.current / maxOffsetRef.current;
+    offsetXRef.current = 0;
     setOffsetX(0);
     if (slideGlass.isActive) {
-      slideGlass.markChanged(knobRef.current);
+      slideGlass.markChanged();
     }
     if (ratio >= COMPLETE_THRESHOLD) {
       onStop();
     }
+  };
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0) return;
+    draggingRef.current = true;
+    setIsDragging(true);
+    startClientXRef.current = event.clientX;
+    startOffsetRef.current = offsetXRef.current;
+    scaleRef.current = getElementRenderScale(trackRef.current);
+    const measured = measureMaxOffset();
+    maxOffsetRef.current = measured;
+    setMaxOffset(measured);
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // Fallback window listeners handle synthetic or non-capturable pointers
+    }
+    detachWindowListeners();
+    const move = (e: PointerEvent) => {
+      if (!draggingRef.current) return;
+      applyDragClientX(e.clientX);
+    };
+    const up = () => {
+      finishDrag();
+    };
+    windowListenersRef.current = { move, up };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  };
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (!draggingRef.current) return;
+    applyDragClientX(event.clientX);
+  };
+
+  const handlePointerEnd = () => {
+    finishDrag();
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -187,12 +257,15 @@ export function SlideToStop({
     }
   };
 
-  const labelOpacity = Math.max(0, 1 - (offsetX / maxOffset) * 1.4);
+  const progress = Math.min(1, Math.max(0, offsetX / maxOffset));
+  const labelOpacity =
+    progress < 0.72 ? 1 - progress * 0.28 : Math.max(0, (1 - progress) * 2.8);
 
   return (
     <div
       ref={trackRef}
       className={`${styles.track} ${enableWebGL && slideGlass.isActive ? styles.trackWebGL : ''}`}
+      style={{ '--glass-opacity': String(glassOpacity) } as React.CSSProperties}
       aria-label={label}
     >
       {enableWebGL ? (
@@ -218,13 +291,14 @@ export function SlideToStop({
         aria-label="Slide to stop"
         data-webgl-glass={slideGlass.isActive ? 'true' : undefined}
         data-config={enableWebGL ? knobConfig : undefined}
-        className={`${styles.knob} ${glass.glassKnob}`}
+        className={`${styles.knob} ${glass.glassKnob} ${isDragging ? styles.knobDragging : ''}`}
         style={{
           transform: `translateX(${offsetX}px)`,
           transition: isDragging
             ? 'none'
             : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
+        onMouseDown={(event) => event.preventDefault()}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerEnd}

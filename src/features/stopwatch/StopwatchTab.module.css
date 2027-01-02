@@ -23,7 +23,7 @@
   pointer-events: auto;
 }
 
-@media (min-width: 520px) {
+@media (min-width: 521px) {
   :global([data-bezel="true"]) .settingsGear {
     display: none;
   }
@@ -96,20 +96,14 @@
 }
 
 .btnStart {
-  background: rgba(18, 62, 29, 0.72);
-  border-color: rgba(48, 209, 88, 0.28);
   color: var(--accent-green);
 }
 
 .btnStop {
-  background: rgba(68, 20, 18, 0.72);
-  border-color: rgba(255, 69, 58, 0.28);
   color: var(--accent-red);
 }
 
 .btnLap {
-  background: rgba(44, 44, 48, 0.72);
-  border-color: rgba(255, 255, 255, 0.14);
   color: var(--label-primary);
 }
 
@@ -146,7 +140,7 @@
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 0 16px 104px;
+  padding: 0 16px 112px;
   border-top: 1px solid var(--separator);
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -176,7 +170,13 @@
   color: var(--accent-red);
 }
 
-@media (max-width: 519px) {
+@media (max-height: 700px) {
+  .carousel {
+    height: 256px;
+  }
+}
+
+@media (max-width: 520px) {
   .wrapper {
     padding-top: max(20px, env(safe-area-inset-top, 20px));
   }
@@ -186,6 +186,18 @@
   }
 
   .lapList {
-    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
   }
+}
+
+:global(html[data-tauri='true']) .wrapper {
+  padding-top: 56px;
+}
+
+:global(html[data-tauri='true']) .topBar {
+  top: 54px;
+}
+
+:global(html[data-tauri='true']) .settingsGear {
+  display: none;
 }

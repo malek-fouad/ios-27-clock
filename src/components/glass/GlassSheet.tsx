@@ -16,6 +16,7 @@ import {
   removeSheetEntry,
   subscribeSheetStack,
 } from '../../styles/appleMotion';
+import { MainLiquidGlassContext } from './MainLiquidGlassContext';
 import styles from './GlassSheet.module.css';
 
 interface GlassSheetProps {
@@ -181,5 +182,11 @@ export function GlassSheet({
       ? document.getElementById('clock-overlay-root')
       : null;
 
-  return portalTarget ? createPortal(sheetMarkup, portalTarget) : sheetMarkup;
+  const wrappedMarkup = (
+    <MainLiquidGlassContext.Provider value={null}>
+      {sheetMarkup}
+    </MainLiquidGlassContext.Provider>
+  );
+
+  return portalTarget ? createPortal(wrappedMarkup, portalTarget) : wrappedMarkup;
 }

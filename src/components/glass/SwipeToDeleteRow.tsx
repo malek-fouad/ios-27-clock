@@ -33,6 +33,8 @@ export function SwipeToDeleteRow({
 }: SwipeToDeleteRowProps) {
   const dragControls = useDragControls();
   const [dragWide, setDragWide] = useState(false);
+  const [isRevealed, setIsRevealed] = useState(false);
+  const isDraggingRef = useRef(false);
   const didSwipeRef = useRef(false);
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -46,12 +48,19 @@ export function SwipeToDeleteRow({
     dragControls.start(event);
   };
 
+  const handleDragStart = () => {
+    isDraggingRef.current = true;
+  };
+
   const handleDrag = (
     _event: MouseEvent | TouchEvent | PointerEvent,
     info: PanInfo,
   ) => {
     if (Math.abs(info.offset.x) > CLICK_SUPPRESS_PX) {
       didSwipeRef.current = true;
+    }
+    if (info.offset.x < -1 || isOpen) {
+      if (!isRevealed) setIsRevealed(true);
     }
     const base = isOpen ? -ACTION_WIDTH : 0;
     const totalX = base + info.offset.x;
@@ -65,6 +74,7 @@ export function SwipeToDeleteRow({
     _event: MouseEvent | TouchEvent | PointerEvent,
     info: PanInfo,
   ) => {
+    isDraggingRef.current = false;
     setDragWide(false);
     const base = isOpen ? -ACTION_WIDTH : 0;
     const totalX = base + info.offset.x;
@@ -73,12 +83,14 @@ export function SwipeToDeleteRow({
       totalX <= FULL_SWIPE_OFFSET ||
       (info.velocity.x <= FULL_SWIPE_VELOCITY && totalX <= FULL_SWIPE_FAST_OFFSET)
     ) {
+      setIsRevealed(false);
       onOpenChange(null);
       onDelete();
       return;
     }
 
     if (totalX <= OPEN_OFFSET_THRESHOLD || info.velocity.x <= OPEN_VELOCITY_THRESHOLD) {
+      setIsRevealed(true);
       onOpenChange(id);
     } else if (isOpen) {
       onOpenChange(null);
@@ -99,20 +111,25 @@ export function SwipeToDeleteRow({
     }
   };
 
+  const showDeleteLayer = !disabled && (isOpen || isRevealed);
+
   return (
     <div className={styles.rowOuter}>
-      <button
-        type="button"
-        className={`${styles.deleteAction} ${dragWide ? styles.deleteActionWide : ''}`}
-        aria-label={deleteLabel}
-        tabIndex={isOpen ? 0 : -1}
-        onClick={() => {
-          onOpenChange(null);
-          onDelete();
-        }}
-      >
-        Delete
-      </button>
+      {showDeleteLayer ? (
+        <button
+          type="button"
+          className={`${styles.deleteAction} ${dragWide ? styles.deleteActionWide : ''}`}
+          aria-label={deleteLabel}
+          tabIndex={isOpen ? 0 : -1}
+          onClick={() => {
+            setIsRevealed(false);
+            onOpenChange(null);
+            onDelete();
+          }}
+        >
+          Delete
+        </button>
+      ) : null}
 
       <motion.div
         className={styles.foreground}
@@ -126,8 +143,14 @@ export function SwipeToDeleteRow({
         animate={{ x: !disabled && isOpen ? -ACTION_WIDTH : 0 }}
         transition={IOS_SPRING_SNAPPY}
         onPointerDown={handlePointerDown}
+        onDragStart={handleDragStart}
         onDrag={handleDrag}
         onDragEnd={handleDragEnd}
+        onAnimationComplete={() => {
+          if (!isOpen && !isDraggingRef.current) {
+            setIsRevealed(false);
+          }
+        }}
         onClickCapture={handleClickCapture}
       >
         {children}

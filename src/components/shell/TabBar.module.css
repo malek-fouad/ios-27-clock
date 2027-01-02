@@ -27,7 +27,7 @@
     0 2px 10px rgba(0, 0, 0, 0.36);
   pointer-events: none;
   transition: transform 320ms cubic-bezier(0.22, 1.12, 0.36, 1);
-  z-index: 0;
+  z-index: 1;
 }
 
 .lensWebGL {
@@ -42,11 +42,11 @@
   padding: 1px;
   pointer-events: none;
   background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.44) 0%,
-    rgba(255, 255, 255, 0.08) 38%,
-    rgba(255, 255, 255, 0.03) 60%,
-    rgba(255, 255, 255, 0.26) 100%
+    135deg,
+    rgba(255, 255, 255, 0.36) 0%,
+    rgba(255, 255, 255, 0.14) 28%,
+    rgba(255, 255, 255, 0.08) 54%,
+    rgba(255, 255, 255, 0.22) 100%
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -60,7 +60,7 @@
 
 .tab {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   height: 100%;
   border-radius: 999px;
   display: flex;
@@ -98,7 +98,7 @@
   font-weight: 600;
 }
 
-@media (max-width: 519px) {
+@media (max-width: 520px) {
   .wrapper {
     bottom: max(16px, env(safe-area-inset-bottom, 16px));
   }

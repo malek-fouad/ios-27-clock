@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
+import { getElementRenderScale } from './scaleUtils';
 import styles from './LiquidSwitch.module.css';
 
 interface LiquidSwitchProps {
@@ -25,6 +26,7 @@ export function LiquidSwitch({
   const [dragOffset, setDragOffset] = useState<number | null>(null);
 
   const startXRef = useRef(0);
+  const scaleRef = useRef(1);
   const baseOffsetRef = useRef(0);
   const didDragRef = useRef(false);
   const suppressNextClickRef = useRef(false);
@@ -58,6 +60,7 @@ export function LiquidSwitch({
     pressedRef.current = true;
     didDragRef.current = false;
     startXRef.current = event.clientX;
+    scaleRef.current = getElementRenderScale(event.currentTarget);
     baseOffsetRef.current = checked ? MAX_TRAVEL : 0;
     setIsPressed(true);
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -66,7 +69,7 @@ export function LiquidSwitch({
   const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
     if (!pressedRef.current) return;
     event.stopPropagation();
-    const dx = event.clientX - startXRef.current;
+    const dx = (event.clientX - startXRef.current) / scaleRef.current;
     if (!didDragRef.current && Math.abs(dx) <= DRAG_THRESHOLD_PX) return;
     didDragRef.current = true;
     setIsDragging(true);

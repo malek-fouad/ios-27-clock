@@ -96,7 +96,12 @@ export function createDefaultSettings(): ClockSettings {
     preferSingleTapStop: false,
     alarmTimerVolume: 0.85,
     fullscreenDesktop: false,
+    desktopViewportFit: 'scale',
     worldClockViewMode: 'digital',
+    showBatteryPercentage: true,
+    smoothScrolling: true,
+    lastTimerDurationSec: 180,
+    lastTimerSoundId: 'radial',
   };
 }
 
@@ -211,8 +216,24 @@ export function sanitizeSettings(raw: unknown): ClockSettings {
       obj.fullscreenDesktop,
       defaults.fullscreenDesktop,
     ),
+    desktopViewportFit:
+      obj.desktopViewportFit === 'scroll' ? 'scroll' : 'scale',
     worldClockViewMode:
       obj.worldClockViewMode === 'analog' ? 'analog' : 'digital',
+    showBatteryPercentage: asBoolean(
+      obj.showBatteryPercentage,
+      defaults.showBatteryPercentage,
+    ),
+    smoothScrolling: asBoolean(obj.smoothScrolling, defaults.smoothScrolling),
+    lastTimerDurationSec: asIntRange(
+      obj.lastTimerDurationSec,
+      1,
+      86399,
+      defaults.lastTimerDurationSec,
+    ),
+    lastTimerSoundId:
+      asString(obj.lastTimerSoundId, defaults.lastTimerSoundId) ||
+      defaults.lastTimerSoundId,
   };
 }
 
